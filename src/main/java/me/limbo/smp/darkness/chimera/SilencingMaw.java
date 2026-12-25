@@ -107,7 +107,7 @@ public final class SilencingMaw extends Channel {
             if (dx * dx + dz * dz < (RADIUS * 2) * (RADIUS * 2)) return false; // charge not spent
         }
         mine.add(new double[]{target.getX(), target.getZ(), now + DELAY_TICKS * 50L + 2500L});
-        slots[use] = now + (ctx.cursed() ? RECHARGE_MS * 2 : RECHARGE_MS);
+        slots[use] = now + (long) ((ctx.cursed() ? RECHARGE_MS * 2 : RECHARGE_MS) * LimboPlugin.get().spirit().cooldownMultiplier(p.getUniqueId())); // cursed: double; spirit: 0.9x..1.5x
         World w = target.getWorld();
         Sfx.play(target, Sound.ENTITY_EVOKER_PREPARE_ATTACK, 1f, 0.7f, Sfx.Theme.CHIMERA);
 

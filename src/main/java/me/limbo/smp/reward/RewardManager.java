@@ -106,7 +106,7 @@ public final class RewardManager implements Listener {
     }
 
     /**
-     * Gives the player a new darkness (never the one they have now). Clears siphon and refreshes their totems.
+     * Gives the player a new darkness (never the one they have now). Clears the darkness lock and refreshes their totems.
      * The caller shows the slot machine (DarknessRoll).
      */
     public Darkness rerollDarkness(Player p) {
@@ -116,7 +116,7 @@ public final class RewardManager implements Listener {
         if (current != null && options.size() > 1) options.remove(current);
         Darkness next = options.get(java.util.concurrent.ThreadLocalRandom.current().nextInt(options.size()));
         plugin.data().setDarkness(id, next.id());
-        plugin.data().clearSiphon(id);
+        plugin.data().clearLock(id);
         plugin.data().saveIfDirty();
         plugin.items().syncTotems(p);
         return next;

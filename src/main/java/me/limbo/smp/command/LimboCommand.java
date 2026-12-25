@@ -26,7 +26,7 @@ import java.util.List;
 
 public final class LimboCommand implements TabExecutor {
     private static final List<String> PLAYER_SUBS = List.of("darknessinfo", "trust", "claim", "cursed");
-    private static final List<String> ADMIN_SUBS = List.of("set", "reset", "siphon", "unsiphon", "give",
+    private static final List<String> ADMIN_SUBS = List.of("set", "reset", "spirit", "lock", "give",
             "rift", "cooldown", "reload", "debug", "event", "unlock", "lock", "unlocks", "reroll", "fx");
 
     private final LimboPlugin plugin;
@@ -60,11 +60,11 @@ public final class LimboCommand implements TabExecutor {
     }
 
     private void help(CommandSender s) {
-        Msg.send(s, "<white>/limbo darknessinfo <gray>- your darkness, passives, channels, siphon status");
+        Msg.send(s, "<white>/limbo darknessinfo <gray>- your darkness, passives, channels, spirit");
         Msg.send(s, "<white>/limbo cursed <gray>- the current cursed item, /limbo claim");
         Msg.send(s, "<white>/trust <player> <gray>- stop your abilities from affecting a player (/limbo trust works too)");
         if (isAdmin(s)) {
-            Msg.send(s, "<gray>Admin: <white>set, reset, siphon, unsiphon, give, rift, cooldown, reload, debug, event, unlock, lock, unlocks, reroll, fx");
+            Msg.send(s, "<gray>Admin: <white>set, reset, spirit, lock, give, rift, cooldown, reload, debug, event, unlock, lock, unlocks, reroll, fx");
         }
     }
 
@@ -105,12 +105,16 @@ public final class LimboCommand implements TabExecutor {
             p.sendMessage(line);
         }
 
-        long siphon = plugin.data().siphonRemaining(p.getUniqueId());
-        if (siphon > 0) {
-            p.sendMessage(Component.text(sc("Siphoned: "), NamedTextColor.DARK_RED)
-                    .append(Component.text(sc("channels locked for ") + TimeUtil.format(siphon).replace("h", sc("h")).replace("m", sc("m")).replace("s", sc("s")), NamedTextColor.GRAY)));
-        } else {
-            p.sendMessage(Component.text(sc("Siphon: "), NamedTextColor.WHITE).append(Component.text(sc("none"), NamedTextColor.GREEN)));
+        int spirit = plugin.spirit().spirit(p.getUniqueId());
+        p.sendMessage(Component.text(sc("Spirit: "), NamedTextColor.WHITE)
+                .append(Component.text(spirit + "/8", NamedTextColor.GRAY))
+                .append(Component.text(" " + sc("cooldowns ") + "x" + plugin.spirit().cooldownMultiplier(p.getUniqueId()), NamedTextColor.DARK_GRAY))
+                .append(Component.text(" " + sc("fatigue ") + (plugin.spirit().fatigueMillis(p.getUniqueId()) < 0 ? sc("immune") : (plugin.spirit().fatigueMillis(p.getUniqueId()) / 1000) + sc("s")), NamedTextColor.DARK_GRAY)));
+        long lock = plugin.data().lockRemaining(p.getUniqueId());
+        if (lock > 0) {
+            long real = plugin.data().lockRealTimeRemaining(p.getUniqueId());
+            p.sendMessage(Component.text(sc("Darkness locked: "), NamedTextColor.DARK_RED)
+                    .append(Component.text(TimeUtil.format(real).replace("h", sc("h")).replace("m", sc("m")).replace("s", sc("s")) + " " + sc("left") + (spirit >= 2 ? " " + sc("(10x speed)") : ""), NamedTextColor.GRAY)));
         }
     }
 
@@ -194,29 +198,31 @@ public final class LimboCommand implements TabExecutor {
                 if (a.length < 2) { Msg.send(s, "<gray>/limbo reset <player>  (re-rolls randomly)"); return; }
                 Player t = online(s, a[1]); if (t == null) return;
                 Darkness d = plugin.data().assignRandom(t.getUniqueId());
-                plugin.data().clearSiphon(t.getUniqueId());
+                plugin.data().clearLock(t.getUniqueId());
                 plugin.data().saveIfDirty();
                 plugin.items().syncTotems(t);
                 Msg.send(s, "<gray>Rerolled <white>" + Msg.esc(t.getName()) + "<gray> -> <white>" + (d == null ? "none" : d.displayName()));
                 if (d != null) Msg.send(t, "<gray>Your darkness is now <white>" + d.displayName());
             }
-            case "siphon" -> {
-                if (a.length < 2) { Msg.send(s, "<gray>/limbo siphon <player> [hours]"); return; }
+            case "spirit" -> {
+                if (a.length < 2) { Msg.send(s, "<gray>/limbo spirit <player> [1-8]"); return; }
                 Player t = online(s, a[1]); if (t == null) return;
-                double hours = plugin.getConfig().getDouble("siphon.duration-hours", 12);
                 if (a.length > 2) {
-                    try { hours = Double.parseDouble(a[2]); } catch (NumberFormatException e) { Msg.send(s, "<red>Bad number."); return; }
+                    try { plugin.spirit().setSpirit(t.getUniqueId(), Integer.parseInt(a[2])); }
+                    catch (NumberFormatException e) { Msg.send(s, "<red>Bad number."); return; }
                 }
-                plugin.data().siphon(t.getUniqueId(), (long) (hours * 3600_000L));
-                plugin.data().saveIfDirty();
-                Msg.send(s, "<gray>Siphoned <white>" + Msg.esc(t.getName()) + "<gray> for <white>" + hours + "h");
+                Msg.send(s, "<white>" + Msg.esc(t.getName()) + "<gray> has <white>" + plugin.spirit().spirit(t.getUniqueId()) + "<gray> spirit.");
             }
-            case "unsiphon" -> {
-                if (a.length < 2) { Msg.send(s, "<gray>/limbo unsiphon <player>"); return; }
+            case "lock" -> {
+                if (a.length < 3) { Msg.send(s, "<gray>/limbo lock <player> <hours|clear>  (the darkness lock from dying at 1 spirit)"); return; }
                 Player t = online(s, a[1]); if (t == null) return;
-                plugin.data().clearSiphon(t.getUniqueId());
+                if (a[2].equalsIgnoreCase("clear")) plugin.data().clearLock(t.getUniqueId());
+                else {
+                    try { plugin.data().lock(t.getUniqueId(), (long) (Double.parseDouble(a[2]) * 3600_000L)); }
+                    catch (NumberFormatException e) { Msg.send(s, "<red>Bad number."); return; }
+                }
                 plugin.data().saveIfDirty();
-                Msg.send(s, "<gray>Cleared siphon on <white>" + Msg.esc(t.getName()));
+                Msg.send(s, "<gray>Darkness lock on <white>" + Msg.esc(t.getName()) + "<gray>: <white>" + TimeUtil.format(plugin.data().lockRemaining(t.getUniqueId())));
             }
             case "give" -> {
                 if (a.length < 3) { Msg.send(s, "<gray>/limbo give <player> <totem|lantern|core> [amount]"); return; }
@@ -264,7 +270,7 @@ public final class LimboCommand implements TabExecutor {
         }
     }
 
-    /** /limbo reroll [player|all]: the slot machine, a fresh random darkness (siphon cleared). Defaults to yourself. */
+    /** /limbo reroll [player|all]: the slot machine, a fresh random darkness (lock cleared). Defaults to yourself. */
     private void reroll(CommandSender s, String[] a) {
         java.util.List<Player> targets = new ArrayList<>();
         if (a.length < 2) {
@@ -278,7 +284,7 @@ public final class LimboCommand implements TabExecutor {
         }
         for (Player t : targets) {
             Darkness d = plugin.data().assignRandom(t.getUniqueId());
-            plugin.data().clearSiphon(t.getUniqueId());
+            plugin.data().clearLock(t.getUniqueId());
             plugin.data().saveIfDirty();
             plugin.items().syncTotems(t);
             if (d == null) continue;
@@ -411,7 +417,7 @@ public final class LimboCommand implements TabExecutor {
             String sub = a[0].toLowerCase();
             if (a.length == 2) {
                 switch (sub) {
-                    case "set", "reset", "siphon", "unsiphon", "give" -> Bukkit.getOnlinePlayers().forEach(p -> out.add(p.getName()));
+                    case "set", "reset", "spirit", "lock", "give" -> Bukkit.getOnlinePlayers().forEach(p -> out.add(p.getName()));
                     case "reroll" -> { out.add("all"); Bukkit.getOnlinePlayers().forEach(p -> out.add(p.getName())); }
                     case "fx" -> out.addAll(List.of("vanilla", "test", "clear", "mode"));
                     case "rift" -> out.addAll(List.of("create", "remove", "list", "spawn", "interval", "count", "info"));

@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Recipes for the null totem and shadow lantern. Defaults are built in; ops can override them
+ * Recipes for the null totem and spirit lantern. Defaults are built in; ops can override them
  * in the rift GUI, which writes recipes.yml.
  */
 public final class RiftCrafting {

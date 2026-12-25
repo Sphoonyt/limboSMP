@@ -2,7 +2,7 @@ package me.limbo.smp.darkness;
 
 /**
  * An activated ability bound to one ChannelInput. A darkness has at most 2.
- * Blocked while the player is siphoned. Cooldown is handled by InputDispatcher.
+ * Blocked while the player's darkness is locked. Cooldown is handled by InputDispatcher.
  *
  * Rules for implementers:
  *  - Damage/targeting MUST use Targeting / TrueDamage (respects /trust, ceasefire + kill credit).

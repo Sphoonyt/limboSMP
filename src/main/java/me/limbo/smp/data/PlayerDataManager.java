@@ -14,11 +14,13 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
-/** players.yml: darkness assignment, siphon expiry, rerolls and unclaimed null totems (epoch millis, real-time, survives restarts). */
+/** players.yml: darkness assignment, spirit (lives), the 48h darkness lock, rerolls and unclaimed null totems (epoch millis, real-time, survives restarts). */
 public final class PlayerDataManager {
     private static final class Entry {
         String darkness;
-        long siphonUntil;
+        int spirit = 5;
+        long lockLeft;    // millis of darkness lock still to serve
+        long lockStamp;   // when lockLeft was last brought up to date
         int rerolls;
         int totemClaims;
     }
@@ -44,7 +46,9 @@ public final class PlayerDataManager {
                 UUID id = UUID.fromString(key);
                 Entry e = new Entry();
                 e.darkness = plugin.registry().normalize(sec.getString(key + ".darkness")); // legacy ids -> renamed ids
-                e.siphonUntil = sec.getLong(key + ".siphon-until", 0L);
+                e.spirit = Math.max(1, Math.min(8, sec.getInt(key + ".spirit", 5)));
+                e.lockLeft = sec.getLong(key + ".lock-left", 0L);
+                e.lockStamp = sec.getLong(key + ".lock-stamp", System.currentTimeMillis());
                 e.rerolls = sec.getInt(key + ".rerolls", 0);
                 e.totemClaims = sec.getInt(key + ".totem-claims", 0);
                 entries.put(id, e);
@@ -59,7 +63,8 @@ public final class PlayerDataManager {
         for (Map.Entry<UUID, Entry> me : entries.entrySet()) {
             String base = "players." + me.getKey();
             y.set(base + ".darkness", me.getValue().darkness);
-            y.set(base + ".siphon-until", me.getValue().siphonUntil);
+            y.set(base + ".spirit", me.getValue().spirit);
+            if (me.getValue().lockLeft > 0) { y.set(base + ".lock-left", me.getValue().lockLeft); y.set(base + ".lock-stamp", me.getValue().lockStamp); }
             if (me.getValue().rerolls > 0) y.set(base + ".rerolls", me.getValue().rerolls);
             if (me.getValue().totemClaims > 0) y.set(base + ".totem-claims", me.getValue().totemClaims);
         }
@@ -111,25 +116,63 @@ public final class PlayerDataManager {
         return assignRandom(p.getUniqueId()) != null;
     }
 
-    // ---- siphon ----
+    // ---- spirit (lives) ----
 
-    public long siphonRemaining(UUID id) {
+    public static final int SPIRIT_MIN = 1, SPIRIT_MAX = 8, SPIRIT_START = 5;
+
+    public int getSpirit(UUID id) {
         Entry e = entries.get(id);
-        if (e == null) return 0;
-        return Math.max(0, e.siphonUntil - System.currentTimeMillis());
+        return e == null ? SPIRIT_START : e.spirit;
     }
 
-    public boolean isSiphoned(UUID id) { return siphonRemaining(id) > 0; }
-
-    public void siphon(UUID id, long durationMillis) {
-        entry(id).siphonUntil = System.currentTimeMillis() + durationMillis;
+    /** Sets spirit (clamped 1..8). The darkness lock is brought up to date first, since its speed depends on spirit. */
+    public void setSpirit(UUID id, int spirit) {
+        Entry e = entry(id);
+        settleLock(e);
+        e.spirit = Math.max(SPIRIT_MIN, Math.min(SPIRIT_MAX, spirit));
         dirty = true;
     }
 
-    public void clearSiphon(UUID id) {
+    // ---- darkness lock (spirit 1, killed by a player: no darkness for 48h; runs 10x faster at spirit 2+) ----
+
+    private static final long LOCK_SPEEDUP = 10L;
+
+    private void settleLock(Entry e) {
+        long now = System.currentTimeMillis();
+        if (e.lockLeft > 0) {
+            long rate = e.spirit >= 2 ? LOCK_SPEEDUP : 1L;
+            e.lockLeft = Math.max(0L, e.lockLeft - Math.max(0L, now - e.lockStamp) * rate);
+        }
+        e.lockStamp = now;
+    }
+
+    /** Real-world time (at the current speed) until the darkness is back; 0 = not locked. */
+    public long lockRemaining(UUID id) {
         Entry e = entries.get(id);
-        if (e != null) {
-            e.siphonUntil = 0;
+        if (e == null || e.lockLeft <= 0) return 0L;
+        settleLock(e);
+        return e.lockLeft;
+    }
+
+    public boolean isLocked(UUID id) { return lockRemaining(id) > 0; }
+
+    /** How long the lock will really take from now, given the player's current spirit. */
+    public long lockRealTimeRemaining(UUID id) {
+        long left = lockRemaining(id);
+        return getSpirit(id) >= 2 ? left / LOCK_SPEEDUP : left;
+    }
+
+    public void lock(UUID id, long durationMillis) {
+        Entry e = entry(id);
+        e.lockLeft = durationMillis;
+        e.lockStamp = System.currentTimeMillis();
+        dirty = true;
+    }
+
+    public void clearLock(UUID id) {
+        Entry e = entries.get(id);
+        if (e != null && e.lockLeft != 0) {
+            e.lockLeft = 0;
             dirty = true;
         }
     }

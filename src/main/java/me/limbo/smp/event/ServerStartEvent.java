@@ -255,10 +255,10 @@ public final class ServerStartEvent implements Listener {
         at(20L * 16, this::beginReveal); // safety net if someone logged off mid-roll
     }
 
-    /** Fresh darkness (siphon cleared), same as /limbo reset. Marks the player as rolled for this event. */
+    /** Fresh darkness (lock cleared), same as /limbo reset. Marks the player as rolled for this event. */
     private Darkness rollFor(Player p) {
         Darkness d = plugin.data().assignRandom(p.getUniqueId());
-        plugin.data().clearSiphon(p.getUniqueId());
+        plugin.data().clearLock(p.getUniqueId());
         plugin.data().saveIfDirty();
         plugin.items().syncTotems(p);
         rolled.add(p.getUniqueId());

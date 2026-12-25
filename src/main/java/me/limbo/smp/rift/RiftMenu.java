@@ -26,7 +26,7 @@ import java.util.Map;
 
 /**
  * Rift GUIs.
- *  - Menu: craft a Null Totem or Shadow Lantern, start the soul teleport, or start soul tracking. While a rift is on its
+ *  - Menu: craft a Null Totem or Spirit Lantern, start the soul teleport, or start soul tracking. While a rift is on its
  *    relocation timer the cheaper "active" recipes apply. Ops also get editor buttons for both recipe sets.
  *  - Editor (ops): deposit the items that should be required, click confirm. Deposited items are always
  *    handed back; they only define the recipe.
@@ -112,11 +112,11 @@ public final class RiftMenu implements Listener {
             inv.setItem(SLOT_EDIT_ORB, button(Material.COMMAND_BLOCK, "<gold>Edit requirements",
                     "<gray>Admin: normal Null Totem recipe."));
             inv.setItem(SLOT_EDIT_LANTERN, button(Material.COMMAND_BLOCK, "<gold>Edit requirements",
-                    "<gray>Admin: normal Shadow Lantern recipe."));
+                    "<gray>Admin: normal Spirit Lantern recipe."));
             inv.setItem(SLOT_EDIT_ORB_ACTIVE, button(Material.REPEATING_COMMAND_BLOCK, "<gold>Edit requirements <gray>(rift active)",
                     "<gray>Admin: cheaper Null Totem recipe", "<gray>used while a rift is on its timer."));
             inv.setItem(SLOT_EDIT_LANTERN_ACTIVE, button(Material.REPEATING_COMMAND_BLOCK, "<gold>Edit requirements <gray>(rift active)",
-                    "<gray>Admin: cheaper Shadow Lantern recipe", "<gray>used while a rift is on its timer."));
+                    "<gray>Admin: cheaper Spirit Lantern recipe", "<gray>used while a rift is on its timer."));
         }
     }
 
@@ -203,12 +203,12 @@ public final class RiftMenu implements Listener {
 
     /** Item name for a recipe key, e.g. "Null Totem" or "Null Totem (rift active)". */
     private static String recipeTitle(String key) {
-        String base = key.startsWith(RiftCrafting.ORB) ? "Null Totem" : "Shadow Lantern";
+        String base = key.startsWith(RiftCrafting.ORB) ? "Null Totem" : "Spirit Lantern";
         return key.endsWith("-active") ? base + " (rift active)" : base;
     }
 
     private static String itemName(String key) {
-        return key.startsWith(RiftCrafting.ORB) ? "Null Totem" : "Shadow Lantern";
+        return key.startsWith(RiftCrafting.ORB) ? "Null Totem" : "Spirit Lantern";
     }
 
     // ------------------------------------------------------------ events

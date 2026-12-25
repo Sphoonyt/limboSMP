@@ -38,6 +38,7 @@ public final class LimboItems {
     private final NamespacedKey soulKey;
     private final NamespacedKey soulDarknessKey;
     private final NamespacedKey coreKey;
+    private final NamespacedKey headKey;
     /** Head skin of the Devotion Core, resolved once at startup. */
     private volatile PlayerProfile coreProfile;
     private static final String CORE_SKIN_NAME = "NormalPlayerSus";
@@ -47,7 +48,8 @@ public final class LimboItems {
     public LimboItems(LimboPlugin plugin) {
         this.plugin = plugin;
         this.orbKey = new NamespacedKey(plugin, "null_orb");
-        this.lanternKey = new NamespacedKey(plugin, "shadow_lantern");
+        this.lanternKey = new NamespacedKey(plugin, "shadow_lantern"); // (id kept: it is the Spirit Lantern now)
+        this.headKey = new NamespacedKey(plugin, "spirit_head");
         this.pluginKey = new NamespacedKey(plugin, "plugin_item");
         this.totemKey = new NamespacedKey(plugin, "totem_darkness");
         this.totemVersionKey = new NamespacedKey(plugin, "totem_version");
@@ -179,19 +181,52 @@ public final class LimboItems {
      * died. Used for tracking (crouch + right click) and for the rift teleport.
      */
     public ItemStack createSoul(Player victim, @Nullable Darkness d) {
+        return createSoul(victim.getUniqueId(), victim.getName(), victim.getPlayerProfile(), d);
+    }
+
+    public ItemStack createSoul(java.util.UUID victimId, String victimName, PlayerProfile profile, @Nullable Darkness d) {
         ItemStack it = new ItemStack(Material.PLAYER_HEAD);
         SkullMeta m = (SkullMeta) it.getItemMeta();
-        m.setPlayerProfile(victim.getPlayerProfile());
-        m.displayName(plain("<white>" + Msg.esc(victim.getName()) + "'s Soul"));
+        m.setPlayerProfile(profile);
+        m.displayName(plain("<white>" + Msg.esc(victimName) + "'s Soul"));
         String c = d != null ? "<" + hex(d.color()) + ">" : "<gray>";
         m.lore(List.of(plain(c + "Darkness: " + Msg.esc(d != null ? d.displayName() : "None"))));
         m.setEnchantmentGlintOverride(true);
         var pdc = m.getPersistentDataContainer();
-        pdc.set(soulKey, PersistentDataType.STRING, victim.getUniqueId().toString());
+        pdc.set(soulKey, PersistentDataType.STRING, victimId.toString());
         pdc.set(soulDarknessKey, PersistentDataType.STRING, d != null ? d.id() : "none");
         markPluginItem(m);
         it.setItemMeta(m);
         return it;
+    }
+
+    /**
+     * What a killed player drops: an ordinary player head that remembers the darkness they had. It is not a soul yet:
+     * crafting it with a Spirit Lantern makes the soul (SpiritManager).
+     */
+    public ItemStack createHead(Player victim, @Nullable Darkness d) {
+        ItemStack it = new ItemStack(Material.PLAYER_HEAD);
+        SkullMeta m = (SkullMeta) it.getItemMeta();
+        m.setPlayerProfile(victim.getPlayerProfile());
+        String c = d != null ? "<" + hex(d.color()) + ">" : "<gray>";
+        m.displayName(plain("<white>" + Msg.esc(victim.getName()) + "'s Head"));
+        m.lore(List.of(plain(c + "Darkness: " + Msg.esc(d != null ? d.displayName() : "None"))));
+        var pdc = m.getPersistentDataContainer();
+        pdc.set(headKey, PersistentDataType.STRING, d != null ? d.id() : "none");
+        it.setItemMeta(m);
+        return it;
+    }
+
+    /** A head from createHead (a player head with a darkness marked on it). */
+    public boolean isMarkedHead(ItemStack s) {
+        return s != null && s.getType() == Material.PLAYER_HEAD && s.hasItemMeta()
+                && s.getItemMeta().getPersistentDataContainer().has(headKey, PersistentDataType.STRING);
+    }
+
+    public @Nullable String headDarknessId(ItemStack s) {
+        if (!isMarkedHead(s)) return null;
+        String id = s.getItemMeta().getPersistentDataContainer().get(headKey, PersistentDataType.STRING);
+        return "none".equals(id) ? null : id;
     }
 
     public boolean isSoul(ItemStack s) {
@@ -279,13 +314,13 @@ public final class LimboItems {
     public ItemStack createLantern() {
         ItemStack it = new ItemStack(Material.SOUL_LANTERN);
         ItemMeta m = it.getItemMeta();
-        m.displayName(plain(plugin.getConfig().getString("items.shadow-lantern.name", "<#6fe3ff>Shadow Lantern")));
+        m.displayName(plain(plugin.getConfig().getString("items.spirit-lantern.name", "<#6fe3ff>Spirit Lantern")));
         m.lore(List.of(
-                lore("A lantern which uses darkness as its fuel."),
-                lore("Consume it to restore your power after it's been"),
-                lore("taken from you by another player.")));
+                lore("A lantern holding a piece of someone's spirit."),
+                lore("Right click to take it in (up to 5 spirit)."),
+                lore("Craft it with a player head to make a soul.")));
         m.setEnchantmentGlintOverride(true);
-        applyModel(m, "items.shadow-lantern.item-model");
+        applyModel(m, "items.spirit-lantern.item-model");
         m.getPersistentDataContainer().set(lanternKey, PersistentDataType.BYTE, (byte) 1);
         markPluginItem(m);
         it.setItemMeta(m);
@@ -307,6 +342,7 @@ public final class LimboItems {
                 || pdc.has(orbKey, PersistentDataType.BYTE)
                 || pdc.has(lanternKey, PersistentDataType.BYTE)
                 || pdc.has(coreKey, PersistentDataType.BYTE)
+                || pdc.has(headKey, PersistentDataType.STRING)
                 || pdc.has(soulKey, PersistentDataType.STRING);
     }
 

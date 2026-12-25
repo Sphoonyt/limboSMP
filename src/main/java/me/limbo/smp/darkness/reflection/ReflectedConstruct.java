@@ -158,7 +158,7 @@ public final class ReflectedConstruct extends Channel implements Listener {
             return false; // charge not spent
         }
 
-        slots[use] = now + (ctx.cursed() ? RECHARGE_MS * 2 : RECHARGE_MS);
+        slots[use] = now + (long) ((ctx.cursed() ? RECHARGE_MS * 2 : RECHARGE_MS) * LimboPlugin.get().spirit().cooldownMultiplier(p.getUniqueId())); // cursed: double; spirit: 0.9x..1.5x
         int left = 0;
         for (long s : slots) if (s <= now) left++;
 

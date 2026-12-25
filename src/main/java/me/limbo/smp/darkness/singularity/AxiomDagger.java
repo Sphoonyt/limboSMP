@@ -116,7 +116,7 @@ public final class AxiomDagger extends Channel {
         if (use < 0) {
             return false;
         }
-        slots[use] = now + (ctx.cursed() ? RECHARGE_MS * 2 : RECHARGE_MS); // cursed item: double cooldown
+        slots[use] = now + (long) ((ctx.cursed() ? RECHARGE_MS * 2 : RECHARGE_MS) * LimboPlugin.get().spirit().cooldownMultiplier(p.getUniqueId())); // cursed: double; spirit: 0.9x..1.5x
         int left = 0;
         for (long s : slots) if (s <= now) left++;
 

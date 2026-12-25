@@ -19,14 +19,13 @@ import java.util.UUID;
 
 /**
  * Single entry point for every channel activation:
- * darkness check -> siphon check -> channel lookup -> cooldown -> execute.
+ * darkness check -> lock check -> channel lookup -> cooldown -> execute.
  */
 public final class InputDispatcher {
     private final LimboPlugin plugin;
     private final CooldownManager cooldowns = new CooldownManager();
     /** Players currently inside a channel's execute(); prevents H from re-triggering via ability damage. */
     private final Set<UUID> executing = new HashSet<>();
-    private long lastSiphonNotice = 0;
 
     public InputDispatcher(LimboPlugin plugin) { this.plugin = plugin; }
 
@@ -46,14 +45,7 @@ public final class InputDispatcher {
                     + (offhand ? " <gray>(offhand)" : ""));
         }
 
-        long siphonLeft = plugin.data().siphonRemaining(id);
-        if (siphonLeft > 0) {
-            long now = System.currentTimeMillis();
-            if (now - lastSiphonNotice > 500) {
-                lastSiphonNotice = now;
-            }
-            return;
-        }
+        if (plugin.data().isLocked(id)) return; // spirit 1, killed by a player: the darkness is locked
 
         long silenced = plugin.status().silenceRemaining(id);
         if (silenced > 0) {
@@ -78,7 +70,10 @@ public final class InputDispatcher {
         executing.add(id);
         try {
             if (c.execute(ctx)) {
-                if (!c.usesCustomCooldown()) cooldowns.set(id, key, cursed ? c.cooldownMillis() * 2 : c.cooldownMillis());
+                if (!c.usesCustomCooldown()) {
+                    long base = cursed ? c.cooldownMillis() * 2 : c.cooldownMillis();
+                    cooldowns.set(id, key, (long) (base * plugin.spirit().cooldownMultiplier(id))); // spirit: 0.9x .. 1.5x
+                }
                 Feedback.activated(p, c.name());
                 plugin.fatigue().record(p, d, c);
             }
