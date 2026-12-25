@@ -7,6 +7,9 @@ commands:
   limbo:
     description: Limbo SMP main command
     usage: /limbo <darknessinfo|trust|...>
+  withdraw:
+    description: Withdraw one spirit into a Spirit Lantern
+    usage: /withdraw
   trust:
     description: Trust a player so your abilities never affect them
     usage: /trust <player|remove <player>|list>

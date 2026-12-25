@@ -1,6 +1,8 @@
 # ---- Limbo SMP config ----
-siphon:
-  duration-hours: 12          # real-time, persists through restarts
+spirit:                       # lives: 1..8, start at 5 (see the Spirit section of the README)
+  start: 5
+  lantern-max: 5              # Spirit Lanterns can only take you up to this much
+  lock-hours: 48              # at spirit 1, dying to a player locks your darkness this long (10x faster at spirit 2+)
 
 input:
   double-click-window-ms: 250 # offhand-orb double right click window
@@ -11,8 +13,8 @@ passives:
 items:
   null-totem:
     name: "<gradient:#1a0a2e:#9b59ff>Null Totem</gradient>"
-  shadow-lantern:
-    name: "<gradient:#1a0a2e:#6fe3ff>Shadow Lantern</gradient>"
+  spirit-lantern:
+    name: "<gradient:#1a0a2e:#6fe3ff>Spirit Lantern</gradient>"
     item-model: ""
   devotion-core:
     texture: ""      # optional base64 skin texture; blank = fetch the skin of NormalPlayerSus at startup
