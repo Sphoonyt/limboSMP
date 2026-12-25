@@ -84,6 +84,21 @@ for i, ch in enumerate(ORDER):
     atlas.putpixel((i * 8 + 5, 7), (255, 255, 255, 1))   # invisible marker: every glyph is exactly 6 wide, so numbers never jitter
 atlas.save(os.path.join(TEX, "text.png"))
 
+# ---------------------------------------------------------------- black wisp (tab list: <name> <wisp> <spirit>)
+wisp = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+wd = ImageDraw.Draw(wisp)
+wd.ellipse([3, 6, 12, 15], fill=(0, 0, 0, 255))
+wd.polygon([(4, 9), (11, 9), (9, 4), (10, 0), (7, 3), (6, 6)], fill=(0, 0, 0, 255))
+wd.polygon([(11, 9), (14, 11), (12, 14)], fill=(0, 0, 0, 255))
+rim = wisp.copy()
+for x in range(16):
+    for y in range(16):
+        if wisp.getpixel((x, y))[3] == 0 and any(0 <= x + dx < 16 and 0 <= y + dy < 16 and wisp.getpixel((x + dx, y + dy))[3] > 0
+                                                  for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+            rim.putpixel((x, y), (92, 92, 110, 255))   # a pale rim so the black shows on the dark tab list
+rim.putpixel((6, 11), (120, 120, 140, 255)); rim.putpixel((7, 11), (120, 120, 140, 255))   # a glint of an eye
+rim.save(os.path.join(TEX, "wisp.png"))
+
 # ---------------------------------------------------------------- font
 providers = [{"type": "space", "advances": {"\uE130": 7, "\uE131": 3, "\uE132": 10}}]
 for i, n in enumerate(ICONS):
@@ -91,5 +106,6 @@ for i, n in enumerate(ICONS):
 providers.append({"type": "bitmap", "file": "limbo:hud/flux_outline.png", "ascent": 12, "height": 16, "chars": ["\uE110"]})
 providers.append({"type": "bitmap", "file": "limbo:hud/flux_filled.png", "ascent": 12, "height": 16, "chars": ["\uE111"]})
 providers.append({"type": "bitmap", "file": "limbo:hud/text.png", "ascent": 8, "height": 8, "chars": ["".join(chr(0xE120 + i) for i in range(16)) + "\uE133"]})
+providers.append({"type": "bitmap", "file": "limbo:hud/wisp.png", "ascent": 8, "height": 9, "chars": ["\uE140"]})
 json.dump({"providers": providers}, open(os.path.join(ROOT, "font", "hud.json"), "w"), indent=2)
 print("icon order:", ", ".join(f"U+{0xE100+i:04X} {n}" for i, n in enumerate(ICONS)))
