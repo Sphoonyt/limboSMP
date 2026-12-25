@@ -26,7 +26,7 @@ import java.util.List;
 
 public final class LimboCommand implements TabExecutor {
     private static final List<String> PLAYER_SUBS = List.of("darknessinfo", "trust", "claim", "cursed");
-    private static final List<String> ADMIN_SUBS = List.of("set", "reset", "spirit", "lock", "give",
+    private static final List<String> ADMIN_SUBS = List.of("set", "reset", "spirit", "darklock", "give",
             "rift", "cooldown", "reload", "debug", "event", "unlock", "lock", "unlocks", "reroll", "fx");
 
     private final LimboPlugin plugin;
@@ -64,7 +64,7 @@ public final class LimboCommand implements TabExecutor {
         Msg.send(s, "<white>/limbo cursed <gray>- the current cursed item, /limbo claim");
         Msg.send(s, "<white>/trust <player> <gray>- stop your abilities from affecting a player (/limbo trust works too)");
         if (isAdmin(s)) {
-            Msg.send(s, "<gray>Admin: <white>set, reset, spirit, lock, give, rift, cooldown, reload, debug, event, unlock, lock, unlocks, reroll, fx");
+            Msg.send(s, "<gray>Admin: <white>set, reset, spirit, darklock, give, rift, cooldown, reload, debug, event, unlock, lock, unlocks, reroll, fx");
         }
     }
 
@@ -213,8 +213,8 @@ public final class LimboCommand implements TabExecutor {
                 }
                 Msg.send(s, "<white>" + Msg.esc(t.getName()) + "<gray> has <white>" + plugin.spirit().spirit(t.getUniqueId()) + "<gray> spirit.");
             }
-            case "lock" -> {
-                if (a.length < 3) { Msg.send(s, "<gray>/limbo lock <player> <hours|clear>  (the darkness lock from dying at 1 spirit)"); return; }
+            case "darklock" -> {
+                if (a.length < 3) { Msg.send(s, "<gray>/limbo darklock <player> <hours|clear>  (the darkness lock from dying at 1 spirit)"); return; }
                 Player t = online(s, a[1]); if (t == null) return;
                 if (a[2].equalsIgnoreCase("clear")) plugin.data().clearLock(t.getUniqueId());
                 else {
@@ -417,7 +417,7 @@ public final class LimboCommand implements TabExecutor {
             String sub = a[0].toLowerCase();
             if (a.length == 2) {
                 switch (sub) {
-                    case "set", "reset", "spirit", "lock", "give" -> Bukkit.getOnlinePlayers().forEach(p -> out.add(p.getName()));
+                    case "set", "reset", "spirit", "darklock", "give" -> Bukkit.getOnlinePlayers().forEach(p -> out.add(p.getName()));
                     case "reroll" -> { out.add("all"); Bukkit.getOnlinePlayers().forEach(p -> out.add(p.getName())); }
                     case "fx" -> out.addAll(List.of("vanilla", "test", "clear", "mode"));
                     case "rift" -> out.addAll(List.of("create", "remove", "list", "spawn", "interval", "count", "info"));
