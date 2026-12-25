@@ -10,12 +10,11 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Darkness fatigue: use BOTH of your channels within 8 seconds of each other and for the next 30 seconds your
+ * Darkness fatigue: use BOTH of your channels within 8 seconds of each other and for the next while (set by your spirit: 50s at 1, 20s at 5, 15s at 6-7, immune at 8) your
  * passives only work while you are actually holding the null totem (normally having it in your inventory is enough).
  */
 public final class FatigueManager {
     private static final long WINDOW_MS = 8_000L;
-    private static final long FATIGUE_MS = 30_000L;
 
     private final Map<UUID, Map<String, Long>> lastUse = new HashMap<>();
     private final Map<UUID, Long> until = new HashMap<>();
@@ -33,7 +32,9 @@ public final class FatigueManager {
             if (t == null || now - t > WINDOW_MS) return; // not every channel was used recently
         }
         uses.clear();
-        until.put(id, now + FATIGUE_MS);
+        long len = me.limbo.smp.LimboPlugin.get().spirit().fatigueMillis(id); // by spirit: 50s at 1 .. 15s at 6-7, immune at 8
+        if (len < 0) return;
+        until.put(id, now + len);
     }
 
     public boolean isFatigued(UUID id) {

@@ -28,7 +28,7 @@ import me.limbo.smp.rift.RiftListener;
 import me.limbo.smp.rift.RiftManager;
 import me.limbo.smp.rift.RiftMenu;
 import me.limbo.smp.rift.RiftTeleport;
-import me.limbo.smp.siphon.SiphonListener;
+import me.limbo.smp.spirit.SpiritManager;
 import me.limbo.smp.soul.SoulListener;
 import me.limbo.smp.soul.SoulMenu;
 import me.limbo.smp.soul.SoulTracker;
@@ -65,6 +65,7 @@ public final class LimboPlugin extends JavaPlugin {
     private Unlocks unlocks;
     private CursedItems cursed;
     private ScreenFx screenFx;
+    private SpiritManager spirit;
     private NullTotemGuard totemGuard;
     private me.limbo.smp.item.ShatterVault vault;
     private CooldownHud cooldownHud;
@@ -104,6 +105,7 @@ public final class LimboPlugin extends JavaPlugin {
         crafting = new RiftCrafting(this);
         status = new StatusManager(this);
         screenFx = new ScreenFx(this);
+        spirit = new SpiritManager(this);
         totemGuard = new NullTotemGuard(this);
         vault = new me.limbo.smp.item.ShatterVault(this);
         vault.load();
@@ -144,7 +146,7 @@ public final class LimboPlugin extends JavaPlugin {
         pm.registerEvents(soulMenu, this);
         pm.registerEvents(soulTracker, this);
         pm.registerEvents(new ItemGlowListener(this), this);
-        pm.registerEvents(new SiphonListener(this), this);
+        pm.registerEvents(spirit, this);
         pm.registerEvents(status, this);
         pm.registerEvents(screenFx, this);
         pm.registerEvents(totemGuard, this);
@@ -159,10 +161,12 @@ public final class LimboPlugin extends JavaPlugin {
         LimboCommand limboCmd = new LimboCommand(this, trustCmd);
         getCommand("limbo").setExecutor(limboCmd);
         getCommand("limbo").setTabCompleter(limboCmd);
+        getCommand("withdraw").setExecutor(spirit);
         getCommand("trust").setExecutor(trustCmd);
         getCommand("trust").setTabCompleter(trustCmd);
 
         screenFx.start();
+        spirit.start();
         cooldownHud.start();
         passives.start();
         rifts.start();
@@ -185,6 +189,7 @@ public final class LimboPlugin extends JavaPlugin {
         if (cursed != null) cursed.shutdown();
         if (ritual != null) ritual.shutdown();
         if (screenFx != null) screenFx.shutdown();
+        if (spirit != null) spirit.shutdown();
         if (vault != null) vault.shutdown();
         if (cooldownHud != null) cooldownHud.shutdown();
         if (autoEnchants != null) autoEnchants.shutdown();
@@ -216,6 +221,7 @@ public final class LimboPlugin extends JavaPlugin {
      */
     public boolean passivesActive(Player p, String darknessId) {
         if (p.isDead() || !darknessId.equals(data.getDarknessId(p.getUniqueId()))) return false;
+        if (data.isLocked(p.getUniqueId())) return false; // spirit 1, killed by a player: no darkness for 48h
         if (status.isSilenced(p.getUniqueId())) return false; // Silencing Maw: the whole darkness is off
         if (!items.hasOrbInInventory(p)) return false; // cursed items never give passives
         // darkness fatigue: passives only work while the totem is actually held
@@ -260,6 +266,7 @@ public final class LimboPlugin extends JavaPlugin {
     public Unlocks unlocks() { return unlocks; }
     public CursedItems cursed() { return cursed; }
     public ScreenFx screenFx() { return screenFx; }
+    public SpiritManager spirit() { return spirit; }
     public NullTotemGuard totemGuard() { return totemGuard; }
     public me.limbo.smp.item.ShatterVault vault() { return vault; }
     public AutoEnchants autoEnchants() { return autoEnchants; }

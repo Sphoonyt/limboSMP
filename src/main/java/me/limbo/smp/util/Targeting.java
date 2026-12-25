@@ -15,7 +15,7 @@ import java.util.List;
 
 /**
  * ALL ability damage / target selection must go through here so trust + ceasefire are respected.
- * victim.damage(amount, caster) gives the caster kill credit (which triggers siphon on death).
+ * victim.damage(amount, caster) gives the caster kill credit (which the spirit system reads on death).
  */
 public final class Targeting {
     private Targeting() {}
