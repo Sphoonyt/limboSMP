@@ -86,4 +86,4 @@ The status shaders need the pack on the client. Set `resource-pack.url`/`sha1` a
 1 to 8, start at 5. Dying to anything but a player costs nothing. Killed by a player: you lose 1 spirit (never below 1) and the killer gains it (max 8); a killer at 8 makes it drop as a Spirit Lantern instead. At spirit 1, dying to a player locks your darkness (passives too) for 48h, 10x faster while you are at 2+.
 `/withdraw` turns 1 spirit into a Spirit Lantern (not at 1); a lantern gives 1 spirit but only up to 5. The killed player drops their head (marked with their darkness); a Spirit Lantern + that head crafts a soul.
 Spirit | cooldowns | fatigue: 8 x0.9 immune, 7 x0.9 15s, 6 x1.0 15s, 5 x1.0 20s, 4 x1.2 30s, 3 x1.3 35s, 2 x1.4 45s, 1 x1.5 50s.
-Admin: `/limbo spirit <player> [1-8]`, `/limbo lock <player> <hours|clear>`. The tab list shows `<name> <black wisp> <spirit>`.
+Admin: `/limbo spirit <player> [1-8]`, `/limbo darklock <player> <hours|clear>`. The tab list shows `<name> <black wisp> <spirit>`.
