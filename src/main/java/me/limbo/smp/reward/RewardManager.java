@@ -112,7 +112,7 @@ public final class RewardManager implements Listener {
     public Darkness rerollDarkness(Player p) {
         UUID id = p.getUniqueId();
         Darkness current = plugin.data().getDarkness(p);
-        List<Darkness> options = new ArrayList<>(plugin.registry().all());
+        List<Darkness> options = new ArrayList<>(plugin.registry().rollable());
         if (current != null && options.size() > 1) options.remove(current);
         Darkness next = options.get(java.util.concurrent.ThreadLocalRandom.current().nextInt(options.size()));
         plugin.data().setDarkness(id, next.id());

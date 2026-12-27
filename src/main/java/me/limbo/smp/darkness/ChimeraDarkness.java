@@ -14,9 +14,9 @@ public final class ChimeraDarkness extends Darkness {
 
     public ChimeraDarkness() {
         super(ID, "Chimera", "Adaptation, mimicry, evolution.", COLOR);
-        addPassive(new ShieldSplinteringPassive());
         addPassive(new CopycatPassive());
-        setFluxPassive(new GlobalAdaptationFlux());
+        addFluxPassive(new ShieldSplinteringPassive());
+        addFluxPassive(new GlobalAdaptationFlux());
         addChannel(new Evolution());     // R
         addChannel(new SilencingMaw());  // L
     }

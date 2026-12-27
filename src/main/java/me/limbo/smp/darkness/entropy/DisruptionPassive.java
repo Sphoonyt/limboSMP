@@ -2,7 +2,7 @@ package me.limbo.smp.darkness.entropy;
 
 import me.limbo.smp.LimboPlugin;
 import me.limbo.smp.darkness.EntropyDarkness;
-import me.limbo.smp.darkness.Passive;
+import me.limbo.smp.darkness.FluxPassive;
 import me.limbo.smp.util.Msg;
 import me.limbo.smp.util.ParticleUtil;
 import me.limbo.smp.util.Targeting;
@@ -20,7 +20,7 @@ import org.bukkit.inventory.PlayerInventory;
 import java.util.concurrent.ThreadLocalRandom;
 
 /** Your hits have a 1% chance to swap 2 random hotbar slots of the enemy. */
-public final class DisruptionPassive implements Passive, Listener {
+public final class DisruptionPassive implements FluxPassive, Listener {
     @Override public String id() { return "disruption"; }
     @Override public String name() { return "Disruption"; }
     @Override public String description() { return "Your hits have a 1% chance to scramble 2 of the enemy's hotbar slots."; }
@@ -31,7 +31,7 @@ public final class DisruptionPassive implements Passive, Listener {
         if (e.getCause() != DamageCause.ENTITY_ATTACK) return;
         if (!(e.getDamager() instanceof Player p) || !(e.getEntity() instanceof Player v)) return;
         LimboPlugin pl = LimboPlugin.get();
-        if (!pl.passiveEnabled(p, EntropyDarkness.ID, id())) return;
+        if (!pl.fluxEnabled(p, EntropyDarkness.ID, id())) return;
         if (!Targeting.canHarm(p, v)) return;
 
         double chance = pl.getConfig().getDouble("entropy.disruption-chance", 0.01);

@@ -54,7 +54,7 @@ public final class BlackHole extends Channel {
     private final Set<Cast> casts = new HashSet<>();
 
     public BlackHole() {
-        super("black_hole", "Black Hole", "Slow black hole that drags enemies in.", ChannelInput.R, 90_000L);
+        super("black_hole", "Black Hole", "Slow black hole that drags enemies in.", ChannelInput.R, 100_000L);
     }
 
     @Override

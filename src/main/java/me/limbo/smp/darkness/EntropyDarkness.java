@@ -15,8 +15,8 @@ public final class EntropyDarkness extends Darkness {
     public EntropyDarkness() {
         super(ID, "Entropy", "Decay, disorder, disruption.", COLOR);
         addPassive(new StrengthPassive());
-        addPassive(new DisruptionPassive());
-        setFluxPassive(new SpinecutterFlux());
+        addFluxPassive(new DisruptionPassive());
+        addFluxPassive(new SpinecutterFlux());
         addChannel(new Enchain());     // R
         addChannel(new BlackFlash());  // H
     }

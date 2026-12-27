@@ -15,8 +15,8 @@ public final class IgnitionDarkness extends Darkness {
     public IgnitionDarkness() {
         super(ID, "Incendiary", "Flames, eruption, bursts.", COLOR);
         addPassive(new FireResistancePassive());
-        addPassive(new FlameTouchPassive());
-        setFluxPassive(new JetLaunchFlux());
+        addFluxPassive(new FlameTouchPassive());
+        addFluxPassive(new JetLaunchFlux());
         addChannel(new DroughtCompression()); // R
         addChannel(new OpenFurnace());        // L
     }

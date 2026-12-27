@@ -49,7 +49,7 @@ public final class TemporalRepose extends Channel implements Listener {
     public TemporalRepose() {
         super("temporal_repose", "Temporal Repose",
                 "Slows time for the enemy you hit.",
-                ChannelInput.H, 50_000L);
+                ChannelInput.H, 75_000L);
     }
 
     @Override

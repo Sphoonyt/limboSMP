@@ -1,7 +1,7 @@
 package me.limbo.smp.darkness.reflection;
 
 import me.limbo.smp.LimboPlugin;
-import me.limbo.smp.darkness.Passive;
+import me.limbo.smp.darkness.FluxPassive;
 import me.limbo.smp.darkness.ReflectionDarkness;
 import me.limbo.smp.util.Msg;
 import me.limbo.smp.util.ParticleUtil;
@@ -17,7 +17,7 @@ import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 import java.util.concurrent.ThreadLocalRandom;
 
 /** 3% chance to phase straight through a melee hit (no damage, no knockback). */
-public final class PhasingPassive implements Passive, Listener {
+public final class PhasingPassive implements FluxPassive, Listener {
     private static final double CHANCE = 0.03;
 
     @Override public String id() { return "phasing"; }
@@ -29,7 +29,7 @@ public final class PhasingPassive implements Passive, Listener {
         if (TrueDamage.isApplying()) return;
         if (e.getCause() != DamageCause.ENTITY_ATTACK && e.getCause() != DamageCause.ENTITY_SWEEP_ATTACK) return;
         if (!(e.getEntity() instanceof Player p)) return;
-        if (!LimboPlugin.get().passiveEnabled(p, ReflectionDarkness.ID, id())) return;
+        if (!LimboPlugin.get().fluxEnabled(p, ReflectionDarkness.ID, id())) return;
         if (ThreadLocalRandom.current().nextDouble() >= CHANCE) return;
 
         e.setCancelled(true);

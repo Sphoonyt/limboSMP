@@ -91,8 +91,8 @@ public final class LimboCommand implements TabExecutor {
         }
 
         p.sendMessage(Component.text(sc("Flux"), NamedTextColor.WHITE));
-        if (d.fluxPassive() == null) p.sendMessage(Component.text("  " + sc("none yet"), NamedTextColor.DARK_GRAY));
-        else p.sendMessage(Component.text("  • " + sc(d.fluxPassive().name()), tc));
+        if (d.fluxPassives().isEmpty()) p.sendMessage(Component.text("  " + sc("none yet"), NamedTextColor.DARK_GRAY));
+        for (var f : d.fluxPassives()) p.sendMessage(Component.text("  • " + sc(f.name()), tc));
 
         p.sendMessage(Component.text(sc("Channels"), NamedTextColor.WHITE));
         if (d.channels().isEmpty()) p.sendMessage(Component.text("  " + sc("none yet"), NamedTextColor.DARK_GRAY));
@@ -121,56 +121,9 @@ public final class LimboCommand implements TabExecutor {
     // ---------------- rerolls / cursed items ----------------
 
     private void cursed(CommandSender s, String[] a) {
-        var c = plugin.cursed();
-        String sub = a.length > 1 ? a[1].toLowerCase() : "";
-        if (!sub.isEmpty() && !sub.equals("list")) {
-            if (!isAdmin(s)) { Msg.send(s, "<red>You don't have permission."); return; }
-            switch (sub) {
-                case "roll" -> {
-                    if (c.pool().isEmpty()) { Msg.send(s, "<red>The pool is empty. <gray>/limbo cursed pool add <item|hand>"); return; }
-                    c.roll(true);
-                    return;
-                }
-                case "set" -> {
-                    Material m = a.length > 2 ? Material.matchMaterial(a[2]) : null;
-                    if (m == null || c.setCurrent(m, true) == null) Msg.send(s, "<gray>/limbo cursed set <item>");
-                    return;
-                }
-                case "on" -> { c.setEnabled(true); Msg.send(s, "<gray>Cursed item <green>on"); return; }
-                case "off" -> { c.setEnabled(false); Msg.send(s, "<gray>Cursed item <red>off"); return; }
-                case "pool" -> { cursedPool(s, a); return; }
-                default -> { Msg.send(s, "<gray>/limbo cursed [list|roll|set <item>|pool <add|remove|list|clear>|on|off]"); return; }
-            }
-        }
-        if (!c.enabled()) { Msg.send(s, "<gray>The cursed item is not active."); return; }
-        long left = c.millisUntilRotation();
-        Msg.send(s, "<#9b59ff>Cursed item: <white>" + Msg.esc(c.describe())
-                + (left >= 0 ? " <gray>(changes in <white>" + TimeUtil.format(left) + "<gray>)" : ""));
-        Msg.send(s, "<gray>Hold it to use your first ability at double cooldown (no passives). It glows in your hotbar or offhand.");
-    }
-
-    private void cursedPool(CommandSender s, String[] a) {
-        var c = plugin.cursed();
-        String op = a.length > 2 ? a[2].toLowerCase() : "list";
-        switch (op) {
-            case "list" -> {
-                if (c.pool().isEmpty()) { Msg.send(s, "<gray>The cursed pool is empty."); return; }
-                StringBuilder sb = new StringBuilder();
-                for (Material m : c.pool()) sb.append(sb.length() > 0 ? "<dark_gray>, " : "").append(m == c.current() ? "<#9b59ff>" : "<white>").append(Msg.esc(me.limbo.smp.item.CursedItems.prettyName(m)));
-                Msg.send(s, "<gray>Pool (" + c.pool().size() + "): " + sb);
-            }
-            case "add", "remove" -> {
-                Material m = null;
-                if (a.length > 3) m = Material.matchMaterial(a[3]);
-                else if (s instanceof Player p && !p.getInventory().getItemInMainHand().getType().isAir()) m = p.getInventory().getItemInMainHand().getType();
-                if (m == null) { Msg.send(s, "<gray>/limbo cursed pool " + op + " <item>  (or hold the item)"); return; }
-                boolean ok = op.equals("add") ? c.addToPool(m) : c.removeFromPool(m);
-                Msg.send(s, ok ? "<gray>" + (op.equals("add") ? "Added <white>" : "Removed <white>") + Msg.esc(me.limbo.smp.item.CursedItems.prettyName(m))
-                        : "<red>" + (op.equals("add") ? "Already in the pool (or not an item)." : "Not in the pool."));
-            }
-            case "clear" -> { c.clearPool(); Msg.send(s, "<gray>Cleared the cursed pool."); }
-            default -> Msg.send(s, "<gray>/limbo cursed pool <add|remove|list|clear> [item]");
-        }
+        Msg.send(s, "<#9b59ff>Cursed items: <gray>craft any item with an <white>echo shard<gray>, a <white>diamond<gray> and a <white>book<gray> (shapeless).");
+        Msg.send(s, "<gray>It gets your name, loses its normal use and can't be uncursed. Hold it to use your first ability at double cooldown.");
+        Msg.send(s, "<gray>A cursed item + a Spirit Lantern crafts the owner's soul, with their current darkness.");
     }
 
     // ---------------- admin ----------------

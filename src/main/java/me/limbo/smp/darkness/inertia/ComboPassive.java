@@ -2,7 +2,7 @@ package me.limbo.smp.darkness.inertia;
 
 import me.limbo.smp.LimboPlugin;
 import me.limbo.smp.darkness.InertiaDarkness;
-import me.limbo.smp.darkness.Passive;
+import me.limbo.smp.darkness.FluxPassive;
 import me.limbo.smp.util.Msg;
 import me.limbo.smp.util.ParticleUtil;
 import me.limbo.smp.util.Targeting;
@@ -27,7 +27,7 @@ import java.util.UUID;
  * A combo also drops if 3s pass between hits (WINDOW_MS) so it can't be built up over a whole fight.
  * Hits only count on players and hostile mobs; any entity hit on you resets the combo.
  */
-public final class ComboPassive implements Passive, Listener {
+public final class ComboPassive implements FluxPassive, Listener {
     private static final String CD_KEY = "inertia:combo";
     private static final int HITS_REQUIRED = 5;
     private static final long COOLDOWN_MS = 15_000L;
@@ -62,7 +62,7 @@ public final class ComboPassive implements Passive, Listener {
         if (!(e.getDamager() instanceof Player p)) return;
         if (!(e.getEntity() instanceof LivingEntity v)) return;
         LimboPlugin pl = LimboPlugin.get();
-        if (!pl.passiveEnabled(p, InertiaDarkness.ID, id())) return;
+        if (!pl.fluxEnabled(p, InertiaDarkness.ID, id())) return;
         if (!Targeting.canHarm(p, v) || !Targeting.isEnemy(v)) return;
 
         UUID id = p.getUniqueId();

@@ -18,6 +18,7 @@ import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.entity.Display;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.LivingEntity;
@@ -47,12 +48,15 @@ import java.util.function.Predicate;
  * charges for 4 seconds. 2 charges, each recharges 40s after it is used (tracked here, not by the normal cooldown).
  */
 public final class AxiomDagger extends Channel {
-    private static final String NAME = "Axiom Dagger";
-    private static final int CHARGES = 2;
-    private static final long RECHARGE_MS = 40_000L;
+    private static final String NAME = "Axiom Daggers";
+    private static final int CHARGES = 1;
+    private static final long RECHARGE_MS = 75_000L;
+    private static final int DAGGERS = 3;          // thrown in quick succession
+    private static final int GAP_TICKS = 4;
+    private static final double SPHERE = 3.0;      // each dagger carries a 3 block sphere of Infinity
     private static final double SPEED = 2.2;       // blocks per tick
     private static final double RANGE = 40.0;
-    private static final double DAMAGE = 3.0;      // 1.5 hearts
+    private static final double DAMAGE = 2.0;      // 1 heart each
     private static final int GROUND_TICKS = 80;    // 4s
 
     /** Per player: the time each charge becomes available again. */
@@ -60,7 +64,7 @@ public final class AxiomDagger extends Channel {
     private final Set<ItemDisplay> flying = new HashSet<>();
 
     public AxiomDagger() {
-        super("axiom_dagger", NAME, "Fast dagger: true damage, can't jump or wind charge.", ChannelInput.L, RECHARGE_MS);
+        super("axiom_dagger", NAME, "Three fast daggers, each carrying a sphere of Infinity.", ChannelInput.L, RECHARGE_MS);
     }
 
     @Override public boolean usesCustomCooldown() { return true; }
@@ -75,6 +79,12 @@ public final class AxiomDagger extends Channel {
         long now = System.currentTimeMillis(), soonest = Long.MAX_VALUE;
         for (long s : slots) if (s > now) soonest = Math.min(soonest, s - now);
         return soonest == Long.MAX_VALUE ? 0L : soonest;
+    }
+
+    @Override
+    public void reduceCooldown(UUID id, long millis) {
+        long[] slots = charges.get(id);
+        if (slots != null) for (int i = 0; i < slots.length; i++) if (slots[i] > 0) slots[i] -= millis;
     }
 
     @Override
@@ -120,7 +130,10 @@ public final class AxiomDagger extends Channel {
         int left = 0;
         for (long s : slots) if (s <= now) left++;
 
-        launch(p);
+        for (int i = 0; i < DAGGERS; i++) {
+            final int n = i;
+            Bukkit.getScheduler().runTaskLater(LimboPlugin.get(), () -> { if (p.isOnline() && !p.isDead()) launch(p); }, (long) n * GAP_TICKS);
+        }
         return true;
     }
 
@@ -167,6 +180,13 @@ public final class AxiomDagger extends Channel {
                 travelled += SPEED;
                 display.teleport(flat(pos));
                 w.spawnParticle(Particle.DUST_COLOR_TRANSITION, pos, 1, 0, 0, 0, 0, trail, true); // just a thin trail
+                // the pocket of Infinity riding with the dagger: a faint sphere, and it freezes hostile projectiles inside
+                for (int k = 0; k < 10; k++) {
+                    Vector u = new Vector(java.util.concurrent.ThreadLocalRandom.current().nextGaussian(), java.util.concurrent.ThreadLocalRandom.current().nextGaussian(), java.util.concurrent.ThreadLocalRandom.current().nextGaussian());
+                    if (u.lengthSquared() < 1e-6) continue;
+                    w.spawnParticle(Particle.DUST_COLOR_TRANSITION, pos.clone().add(u.normalize().multiply(SPHERE)), 1, 0, 0, 0, 0, trail, true);
+                }
+                InfinityFlux.freezeAround(pos, SPHERE, p);
                 if (travelled >= RANGE) stop();
             }
         }.runTaskTimer(LimboPlugin.get(), 0L, 1L);

@@ -35,7 +35,7 @@ public final class CopycatPassive implements Passive, Listener {
 
     @Override public String id() { return "copycat"; }
     @Override public String name() { return "Copycat"; }
-    @Override public String description() { return "Hitting an enemy copies their second passive for 30 seconds, replacing this one."; }
+    @Override public String description() { return "Hitting an enemy copies their flat passive for 30 seconds, replacing this one."; }
 
     /** The passive this player is currently copying, or null. */
     public static Copy active(UUID id) {
@@ -60,8 +60,8 @@ public final class CopycatPassive implements Passive, Listener {
         if (active(p.getUniqueId()) != null) return; // already copying something
 
         Darkness theirs = pl.data().getDarkness(v);
-        if (theirs == null || theirs.id().equals(ChimeraDarkness.ID) || theirs.passives().size() < 2) return;
-        Passive copied = theirs.passives().get(1);
+        if (theirs == null || theirs.id().equals(ChimeraDarkness.ID) || theirs.passives().isEmpty()) return;
+        Passive copied = theirs.passives().get(0); // their flat passive
 
         COPIES.put(p.getUniqueId(), new Copy(theirs.id(), copied, System.currentTimeMillis() + DURATION_MS));
         copied.onActivate(p);

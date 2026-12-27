@@ -64,7 +64,7 @@ public final class Enchain extends Channel implements Listener {
     private final Map<UUID, Tether> tethers = new HashMap<>();
 
     public Enchain() {
-        super("enchain", NAME, "Chain that tethers an enemy to you.", ChannelInput.R, 80_000L);
+        super("enchain", NAME, "Chain that tethers an enemy to you.", ChannelInput.R, 100_000L);
     }
 
     @Override

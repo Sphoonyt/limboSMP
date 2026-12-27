@@ -1,7 +1,7 @@
 package me.limbo.smp.darkness.singularity;
 
 import me.limbo.smp.LimboPlugin;
-import me.limbo.smp.darkness.Passive;
+import me.limbo.smp.darkness.FluxPassive;
 import me.limbo.smp.darkness.SingularityDarkness;
 import me.limbo.smp.util.ParticleUtil;
 import me.limbo.smp.util.Targeting;
@@ -21,7 +21,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /** Every 12th melee hit gives the enemy Levitation for 1 second. */
-public final class AntiGravityPassive implements Passive, Listener {
+public final class AntiGravityPassive implements FluxPassive, Listener {
     private static final int EVERY = 12;
     private static final int LEVITATION_TICKS = 20;
 
@@ -38,7 +38,7 @@ public final class AntiGravityPassive implements Passive, Listener {
         if (TrueDamage.isApplying()) return;
         if (e.getCause() != DamageCause.ENTITY_ATTACK) return;
         if (!(e.getDamager() instanceof Player p) || !(e.getEntity() instanceof LivingEntity v)) return;
-        if (!LimboPlugin.get().passiveEnabled(p, SingularityDarkness.ID, id())) return;
+        if (!LimboPlugin.get().fluxEnabled(p, SingularityDarkness.ID, id())) return;
         if (!Targeting.canHarm(p, v) || !Targeting.isEnemy(v)) return;
 
         int n = hits.merge(p.getUniqueId(), 1, Integer::sum);

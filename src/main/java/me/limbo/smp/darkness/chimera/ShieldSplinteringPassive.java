@@ -2,7 +2,7 @@ package me.limbo.smp.darkness.chimera;
 
 import me.limbo.smp.LimboPlugin;
 import me.limbo.smp.darkness.ChimeraDarkness;
-import me.limbo.smp.darkness.Passive;
+import me.limbo.smp.darkness.FluxPassive;
 import me.limbo.smp.util.Msg;
 import me.limbo.smp.util.Sfx;
 import me.limbo.smp.util.Targeting;
@@ -26,8 +26,9 @@ import java.util.UUID;
  * Hit a raised shield without disabling it and the shield is "cracked". Your next hit on a shield at least
  * 0.5 seconds later disables it for 5 seconds, exactly like an axe would, with any weapon.
  */
-public final class ShieldSplinteringPassive implements Passive, Listener {
+public final class ShieldSplinteringPassive implements FluxPassive, Listener {
     private static final long DELAY_MS = 500L;
+    private static final long DECAY_MS = 5_000L; // a cracked shield un-readies if you don't follow up in time
     private static final int DISABLE_TICKS = 100; // an axe disables a shield for 5 seconds
 
     private static final class State {
@@ -40,7 +41,7 @@ public final class ShieldSplinteringPassive implements Passive, Listener {
     @Override public String id() { return "shield_splintering"; }
     @Override public String name() { return "Shield Splintering"; }
     @Override public String description() {
-        return "Hit a shield without disabling it, and your next hit on a shield 0.5s later disables it like an axe, with any weapon.";
+        return "Hit a shield without disabling it, and your next hit on a shield 0.5s later (within 5s) disables it like an axe, with any weapon.";
     }
 
     @Override public void onDeactivate(Player p) { states.remove(p.getUniqueId()); }
@@ -51,7 +52,7 @@ public final class ShieldSplinteringPassive implements Passive, Listener {
         if (e.getCause() != DamageCause.ENTITY_ATTACK) return;
         if (!(e.getDamager() instanceof Player p) || !(e.getEntity() instanceof Player v)) return;
         LimboPlugin pl = LimboPlugin.get();
-        if (!pl.passivesActive(p, ChimeraDarkness.ID)) return;
+        if (!pl.fluxActive(p, ChimeraDarkness.ID)) return;
         if (!Targeting.canHarm(p, v)) return;
         if (!v.isBlocking()) return;
         // an axe already disables the shield by itself
@@ -60,6 +61,7 @@ public final class ShieldSplinteringPassive implements Passive, Listener {
         State s = states.computeIfAbsent(p.getUniqueId(), k -> new State());
         long now = System.currentTimeMillis();
         Location at = v.getLocation().add(0, 1.2, 0);
+        if (s.cracked && now - s.crackedAt > DECAY_MS) s.cracked = false; // too slow: it has to be cracked again
 
         if (!s.cracked) { // first hit: crack it
             s.cracked = true;

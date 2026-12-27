@@ -54,9 +54,8 @@ public final class PassiveManager {
         if (wantPassive != null) {
             for (Passive ps : d.passives()) safe(() -> ps.onTick(p), ps.id());
         }
-        if (wantFlux != null && d.fluxPassive() != null) {
-            FluxPassive f = d.fluxPassive();
-            safe(() -> f.onTick(p), f.id());
+        if (wantFlux != null) {
+            for (FluxPassive f : d.fluxPassives()) safe(() -> f.onTick(p), f.id());
         }
     }
 
@@ -77,13 +76,11 @@ public final class PassiveManager {
         Darkness cur = fluxActive.get(id);
         if (cur == want) return;
         if (cur != null) {
-            FluxPassive f = cur.fluxPassive();
-            if (f != null) safe(() -> f.onDeactivate(p), f.id());
+            for (FluxPassive f : cur.fluxPassives()) safe(() -> f.onDeactivate(p), f.id());
             fluxActive.remove(id);
         }
         if (want != null) {
-            FluxPassive f = want.fluxPassive();
-            if (f != null) safe(() -> f.onActivate(p), f.id());
+            for (FluxPassive f : want.fluxPassives()) safe(() -> f.onActivate(p), f.id());
             fluxActive.put(id, want);
         }
     }

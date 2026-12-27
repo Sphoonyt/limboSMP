@@ -40,7 +40,7 @@ public final class ImbalanceRing extends Channel {
     private final Set<Cast> casts = new HashSet<>();
 
     public ImbalanceRing() {
-        super("imbalance_ring", NAME, "Zone that hurts enemies and heals allies.", ChannelInput.R, 90_000L);
+        super("imbalance_ring", NAME, "Zone that hurts enemies and heals allies.", ChannelInput.R, 100_000L);
     }
 
     @Override
@@ -65,6 +65,15 @@ public final class ImbalanceRing extends Channel {
         private Location center;
         private int ticks = 0;
         private boolean done = false;
+        /** Health tags (only the caster sees them) above enemies inside the ring; they linger 2s after one leaves. */
+        private final java.util.Map<java.util.UUID, Tag> tags = new java.util.HashMap<>();
+        private static final long LINGER_MS = 2000L;
+
+        private final class Tag {
+            final org.bukkit.entity.TextDisplay display;
+            long seen;
+            Tag(org.bukkit.entity.TextDisplay d) { this.display = d; }
+        }
 
         Cast(Player caster) {
             this.caster = caster;
@@ -82,6 +91,39 @@ public final class ImbalanceRing extends Channel {
             ticks += 2;
             draw();
             if (ticks % PULSE_TICKS == 0) pulse();
+            updateTags();
+        }
+
+        /** Hearts left, with decimals (8.5), floating above every enemy in the ring. */
+        private void updateTags() {
+            long now = System.currentTimeMillis();
+            double r2 = RADIUS * RADIUS;
+            for (LivingEntity e : w.getNearbyLivingEntities(center, RADIUS + 1)) {
+                if (e.equals(caster) || isAlly(e) || !Targeting.canHarm(caster, e) || !Targeting.isEnemy(e)) continue;
+                if (e.getBoundingBox().getCenter().distanceSquared(center.toVector()) > r2) continue;
+                Tag t = tags.get(e.getUniqueId());
+                if (t == null) {
+                    org.bukkit.entity.TextDisplay d = w.spawn(e.getEyeLocation().add(0, 0.7, 0), org.bukkit.entity.TextDisplay.class, td -> {
+                        td.setVisibleByDefault(false);
+                        td.setPersistent(false);
+                        td.setBillboard(org.bukkit.entity.Display.Billboard.CENTER);
+                        td.setSeeThrough(true);
+                        td.setDefaultBackground(false);
+                        td.setBackgroundColor(org.bukkit.Color.fromARGB(0, 0, 0, 0));
+                    });
+                    caster.showEntity(LimboPlugin.get(), d);
+                    t = new Tag(d);
+                    tags.put(e.getUniqueId(), t);
+                }
+                t.seen = now;
+                t.display.text(net.kyori.adventure.text.Component.text(String.format("%.1f", e.getHealth() / 2.0) + " \u2764", net.kyori.adventure.text.format.NamedTextColor.RED));
+                t.display.teleport(e.getEyeLocation().add(0, 0.7, 0));
+            }
+            tags.values().removeIf(t -> {
+                boolean gone = now - t.seen > LINGER_MS || !t.display.isValid();
+                if (gone && t.display.isValid()) t.display.remove();
+                return gone;
+            });
         }
 
         /** Pink outer ring (the mending side), a dark inner ring that spins the other way (the harming side). */
@@ -140,6 +182,8 @@ public final class ImbalanceRing extends Channel {
             if (done) return;
             done = true;
             try { cancel(); } catch (IllegalStateException ignored) {}
+            for (Tag t : tags.values()) if (t.display.isValid()) t.display.remove();
+            tags.clear();
             casts.remove(this);
         }
     }

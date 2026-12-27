@@ -272,22 +272,19 @@ public final class ServerStartEvent implements Listener {
         revealed = true;
         phase = Phase.REVEAL;
 
-        Material rolled = plugin.cursed().roll(false); // the start's cursed item (null if the admin pool is empty)
-        List<Material> items = rolled == null ? List.of() : List.of(rolled);
         events.deity().say("...", 20);
         int spoke = events.deity().sayAll(lines("cursed"), lineTicks());
-        broadcastCursed(items);
+        broadcastCursed(List.of());
         at(spoke + 20, this::beginRift);
     }
 
-    private void broadcastCursed(List<Material> items) {
-        if (items.isEmpty()) { Bukkit.broadcast(Msg.parse(Msg.PREFIX + "<#9b59ff>No cursed item has been chosen.")); return; }
-        Bukkit.broadcast(Msg.parse(Msg.PREFIX + "<#9b59ff>The cursed item has been revealed: <white>" + Msg.esc(me.limbo.smp.item.CursedItems.prettyName(items.get(0)))));
-        Bukkit.broadcast(Msg.parse("<gray>Hold it to use your first ability, at double cooldown."));
+    private void broadcastCursed(List<Material> unused) {
+        Bukkit.broadcast(Msg.parse(Msg.PREFIX + "<#9b59ff>Anything can be cursed: <white>the item + an echo shard + a diamond + a book"));
+        Bukkit.broadcast(Msg.parse("<gray>A cursed item lets you use your first ability at double cooldown. It can't be undone."));
     }
 
     private void sendCursedTo(Player p) {
-        Msg.send(p, "<#9b59ff>The cursed item is: <white>" + Msg.esc(plugin.cursed().describe()));
+        Msg.send(p, "<#9b59ff>Craft the item + an echo shard + a diamond + a book to curse it.");
         Msg.send(p, "<gray>Hold it to use your first ability, at double cooldown.");
     }
 

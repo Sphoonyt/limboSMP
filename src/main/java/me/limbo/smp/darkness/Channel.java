@@ -45,6 +45,9 @@ public abstract class Channel {
     /** Charge channels: milliseconds until each charge is back (0 = ready), shown separately on the action bar. Null = single cooldown. */
     public long[] hudSlots(java.util.UUID id) { return null; }
 
+    /** Takes time off this channel's own charge timers (channels with usesCustomCooldown). Spinecutter calls this. */
+    public void reduceCooldown(java.util.UUID id, long millis) {}
+
     /** Called by /limbo cooldown reset (for channels with custom cooldowns). */
     public void onCooldownReset(java.util.UUID id) {}
 

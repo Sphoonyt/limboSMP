@@ -143,7 +143,7 @@ public final class LimboItems {
         l.add(Component.empty());
         l.add(plain("<gray>" + SmallCaps.of("Passives:")));
         for (Passive p : d.passives()) l.add(plain(c + "- " + Msg.esc(SmallCaps.of(p.name()))));
-        if (d.fluxPassive() != null) l.add(plain("<white>- " + Msg.esc(SmallCaps.of(d.fluxPassive().name()))));
+        for (var f : d.fluxPassives()) l.add(plain("<white>- " + Msg.esc(SmallCaps.of(f.name()))));
         l.add(Component.empty());
         l.add(plain("<gray>" + SmallCaps.of("Channels:")));
         for (Channel ch : d.channels()) l.add(plain(c + "- " + Msg.esc(SmallCaps.of(ch.name()))));

@@ -55,7 +55,7 @@ public final class Evolution extends Channel implements Listener {
 
     public Evolution() {
         super("evolution", NAME, "Evolve for 30s: more reach, haste, knockback resistance, and enemy abilities treat you as trusted.",
-                ChannelInput.R, 180_000L);
+                ChannelInput.R, 190_000L);
         this.reachKey = new NamespacedKey(LimboPlugin.get(), "chimera_reach");
         this.kbKey = new NamespacedKey(LimboPlugin.get(), "chimera_knockback");
     }

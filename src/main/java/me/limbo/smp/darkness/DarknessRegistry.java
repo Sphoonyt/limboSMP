@@ -27,6 +27,15 @@ public final class DarknessRegistry {
 
     public Darkness get(String id) { return id == null ? null : darknesses.get(normalize(id)); }
     public List<Darkness> all() { return new ArrayList<>(darknesses.values()); }
+    /** Darknesses that can be rolled / given as rewards. Incendiary and Reflection are switched off (still implemented, /limbo set works). */
+    private static final java.util.Set<String> DISABLED_FOR_ROLLS = java.util.Set.of("incendiary", "reflection");
+
+    public List<Darkness> rollable() {
+        List<Darkness> out = new ArrayList<>();
+        for (Darkness d : darknesses.values()) if (!DISABLED_FOR_ROLLS.contains(d.id())) out.add(d);
+        return out;
+    }
+
     public List<String> ids() { return new ArrayList<>(darknesses.keySet()); }
     public int freeSlots() { return MAX_SLOTS - darknesses.size(); }
 }

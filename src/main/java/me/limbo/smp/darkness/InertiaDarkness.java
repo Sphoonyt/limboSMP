@@ -1,8 +1,8 @@
 package me.limbo.smp.darkness;
 
 import me.limbo.smp.darkness.inertia.ComboPassive;
-import me.limbo.smp.darkness.inertia.KineticThief;
-import me.limbo.smp.darkness.inertia.Propel;
+import me.limbo.smp.darkness.inertia.Overclock;
+import me.limbo.smp.darkness.inertia.Rewind;
 import me.limbo.smp.darkness.inertia.QuickChargesPassive;
 import me.limbo.smp.darkness.inertia.SpeedPassive;
 import org.bukkit.Color;
@@ -19,9 +19,9 @@ public final class InertiaDarkness extends Darkness {
     public InertiaDarkness() {
         super(ID, "Inertia", "Speed, resistance to change, immovability.", COLOR);
         addPassive(new SpeedPassive());
-        addPassive(new ComboPassive());
-        setFluxPassive(new QuickChargesPassive()); // flux: totem held
-        addChannel(new Propel());     // R
-        addChannel(new KineticThief()); // L
+        addFluxPassive(new ComboPassive());
+        addFluxPassive(new QuickChargesPassive()); // "Fast Paced"
+        addChannel(new Overclock());  // R
+        addChannel(new Rewind());     // L
     }
 }

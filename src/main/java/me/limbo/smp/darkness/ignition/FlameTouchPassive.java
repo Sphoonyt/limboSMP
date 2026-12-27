@@ -2,7 +2,7 @@ package me.limbo.smp.darkness.ignition;
 
 import me.limbo.smp.LimboPlugin;
 import me.limbo.smp.darkness.IgnitionDarkness;
-import me.limbo.smp.darkness.Passive;
+import me.limbo.smp.darkness.FluxPassive;
 import me.limbo.smp.util.ParticleUtil;
 import me.limbo.smp.util.Targeting;
 import me.limbo.smp.util.TrueDamage;
@@ -19,7 +19,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /** Every 5th melee hit sets the victim on fire for 3 seconds. */
-public final class FlameTouchPassive implements Passive, Listener {
+public final class FlameTouchPassive implements FluxPassive, Listener {
     private static final int EVERY = 6;
     private static final int FIRE_TICKS = 60;
 
@@ -38,7 +38,7 @@ public final class FlameTouchPassive implements Passive, Listener {
         if (!(e.getDamager() instanceof Player p)) return;
         if (!(e.getEntity() instanceof LivingEntity v)) return;
         LimboPlugin pl = LimboPlugin.get();
-        if (!pl.passiveEnabled(p, IgnitionDarkness.ID, id())) return;
+        if (!pl.fluxEnabled(p, IgnitionDarkness.ID, id())) return;
         if (!Targeting.canHarm(p, v)) return;
 
         int n = hits.merge(p.getUniqueId(), 1, Integer::sum);

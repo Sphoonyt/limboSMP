@@ -1,6 +1,6 @@
 package me.limbo.smp.darkness;
 
-import me.limbo.smp.darkness.serenity.CalmMending;
+import me.limbo.smp.darkness.serenity.EfficientEating;
 import me.limbo.smp.darkness.serenity.CleansingPassive;
 import me.limbo.smp.darkness.serenity.ImbalanceRing;
 import me.limbo.smp.darkness.serenity.SustainedHeal;
@@ -15,8 +15,8 @@ public final class SerenityDarkness extends Darkness {
     public SerenityDarkness() {
         super(ID, "Vitality", "Stillness, nature, healing.", COLOR);
         addPassive(new SustainedHeal());
-        addPassive(new CleansingPassive());
-        setFluxPassive(new CalmMending());
+        addFluxPassive(new CleansingPassive());
+        addFluxPassive(new EfficientEating());
         addChannel(new ImbalanceRing());   // R
         addChannel(new TemporalRepose());  // H
     }

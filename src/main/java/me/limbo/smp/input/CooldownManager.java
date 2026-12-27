@@ -39,4 +39,13 @@ public final class CooldownManager {
     }
 
     public void clear(UUID id) { expiries.remove(id); }
+
+    /** Takes `millis` off every cooldown the player has. */
+    public void reduceAll(UUID id, long millis) {
+        Map<String, Long> m = expiries.get(id);
+        if (m == null) return;
+        long now = System.currentTimeMillis();
+        m.replaceAll((k, until) -> until - millis);
+        m.values().removeIf(until -> until <= now);
+    }
 }

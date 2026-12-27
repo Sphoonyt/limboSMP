@@ -18,8 +18,8 @@ public final class ReflectionDarkness extends Darkness {
     public ReflectionDarkness() {
         super(ID, "Reflection", "Mirrors, echoes, deflection.", COLOR);
         addPassive(new MirroredEffectsPassive());
-        addPassive(new PhasingPassive());
-        setFluxPassive(new InvisibilityFlux());
+        addFluxPassive(new PhasingPassive());
+        addFluxPassive(new InvisibilityFlux());
         addChannel(new RealityShatter());      // R
         addChannel(new ReflectedConstruct()); // L
     }

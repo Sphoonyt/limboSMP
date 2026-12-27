@@ -37,7 +37,7 @@ public final class DarknessRoll {
      * @param done    run after the reveal (may be null)
      */
     public static void play(LimboPlugin plugin, Player p, Darkness result, double seconds, Runnable done) {
-        List<Darkness> all = plugin.registry().all();
+        List<Darkness> all = plugin.registry().rollable();
         if (all.isEmpty()) {
             if (done != null) done.run();
             return;

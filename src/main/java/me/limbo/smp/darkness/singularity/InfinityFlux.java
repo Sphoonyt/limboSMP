@@ -46,6 +46,28 @@ public final class InfinityFlux implements FluxPassive, Listener {
 
     private final Map<UUID, Frozen> frozen = new HashMap<>();
     private BukkitTask task;
+    private static InfinityFlux instance;
+
+    public InfinityFlux() { instance = this; }
+
+    /**
+     * A moving pocket of Infinity (Axiom Daggers carry one): every hostile projectile inside `radius` of `center` is
+     * frozen exactly as the flux freezes projectiles near you. The caster's own and trusted players' are ignored.
+     */
+    public static void freezeAround(Location center, double radius, Player owner) {
+        InfinityFlux f = instance;
+        if (f == null) return;
+        if (f.task == null) f.task = Bukkit.getScheduler().runTaskTimer(LimboPlugin.get(), f::tick, 1L, 1L);
+        LimboPlugin pl = LimboPlugin.get();
+        for (Entity e : center.getWorld().getNearbyEntities(center, radius, radius, radius)) {
+            if (!(e instanceof Projectile pr) || pr instanceof FishHook || f.frozen.containsKey(pr.getUniqueId())) continue;
+            if (pr instanceof AbstractArrow aa && aa.isInBlock()) continue;
+            if (pr.getLocation().distanceSquared(center) > radius * radius) continue;
+            ProjectileSource src = pr.getShooter();
+            if (src instanceof Player sp && (sp.getUniqueId().equals(owner.getUniqueId()) || pl.trust().isTrusting(owner.getUniqueId(), sp.getUniqueId()))) continue;
+            f.freeze(pr, pr.getLocation());
+        }
+    }
 
     @Override public String id() { return "infinity"; }
     @Override public String name() { return "Infinity"; }

@@ -103,7 +103,7 @@ public final class PlayerDataManager {
 
     /** Completely random pick among registered darknesses. Returns null if none registered. */
     public Darkness assignRandom(UUID id) {
-        List<Darkness> all = plugin.registry().all();
+        List<Darkness> all = plugin.registry().rollable();
         if (all.isEmpty()) return null;
         Darkness d = all.get(ThreadLocalRandom.current().nextInt(all.size()));
         setDarkness(id, d.id());

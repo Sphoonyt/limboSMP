@@ -58,7 +58,7 @@ public final class BlackFlash extends Channel implements Listener {
     private static final double MAX_REACH = 7.0;       // it still lands if they back off a little
     private static final int BUFF_TICKS = 160;         // 8s
     private static final double BONUS_ATTACK = 2.0;
-    private static final int HITS_TO_RESET = 8;
+    private static final int HITS_TO_RESET = 5;
 
     private static final Color CRIMSON = Color.fromRGB(205, 12, 32);
     private static final Color BLACK = Color.fromRGB(4, 2, 6);
@@ -149,11 +149,9 @@ public final class BlackFlash extends Channel implements Listener {
         Window old = windows.remove(id);
         if (old != null && old.end != null) old.end.cancel();
 
+        // (no bonus attack damage any more: the buff is the Resistance and the chance to bring it off cooldown)
         AttributeInstance atk = p.getAttribute(Attribute.ATTACK_DAMAGE);
-        if (atk != null) {
-            removeBonus(atk);
-            atk.addTransientModifier(new AttributeModifier(bonusKey, BONUS_ATTACK, AttributeModifier.Operation.ADD_NUMBER, EquipmentSlotGroup.ANY));
-        }
+        if (atk != null) removeBonus(atk); // clears the old bonus if one is still on from before the update
         p.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, BUFF_TICKS, 1, false, true, true));
         LimboPlugin.get().screenFx().show(p, me.limbo.smp.status.ScreenFx.Fx.BLACK_FLASH, BUFF_TICKS);
 
@@ -176,7 +174,7 @@ public final class BlackFlash extends Channel implements Listener {
         if (atk != null) removeBonus(atk);
     }
 
-    /** 8 hits inside the window brings Black Flash off cooldown. */
+    /** 5 hits inside the window brings Black Flash off cooldown. */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onHit(EntityDamageByEntityEvent e) {
         if (TrueDamage.isApplying() || e.getCause() != DamageCause.ENTITY_ATTACK) return;

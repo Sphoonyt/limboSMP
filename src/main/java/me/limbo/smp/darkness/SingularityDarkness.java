@@ -17,9 +17,9 @@ public final class SingularityDarkness extends Darkness {
     public SingularityDarkness() {
         super(ID, "Singularity", "Gravity, collapse, the void between.", COLOR);
         addPassive(new BalancedFallPassive());
-        addPassive(new AntiGravityPassive());
-        setFluxPassive(new InfinityFlux());
+        addFluxPassive(new AntiGravityPassive());
+        addFluxPassive(new InfinityFlux());
+        addChannel(new BlackHole());   // R  (first channel: the one the cursed item uses)
         addChannel(new AxiomDagger()); // L
-        addChannel(new BlackHole());   // R
     }
 }

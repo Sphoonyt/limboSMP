@@ -36,7 +36,8 @@ public final class CooldownHud {
             Map.entry("open_furnace", '\uE103'), Map.entry("propel", '\uE104'), Map.entry("kinetic_thief", '\uE105'),
             Map.entry("imbalance_ring", '\uE106'), Map.entry("temporal_repose", '\uE107'), Map.entry("reality_shatter", '\uE108'),
             Map.entry("reflected_construct", '\uE109'), Map.entry("axiom_dagger", '\uE10A'), Map.entry("black_hole", '\uE10B'),
-            Map.entry("evolution", '\uE10C'), Map.entry("silencing_maw", '\uE10D'));
+            Map.entry("evolution", '\uE10C'), Map.entry("silencing_maw", '\uE10D'),
+            Map.entry("overclock", '\uE104'), Map.entry("rewind", '\uE105')); // temporary: borrow Propel / Kinetic Thief art
     private static final char FLUX_OUTLINE = '\uE110', FLUX_FILLED = '\uE111';
     private static final char DIGIT0 = '\uE120', S = '\uE12A', R = '\uE12B', E = '\uE12C', A = '\uE12D', D = '\uE12E', Y = '\uE12F';
     private static final char CELL = '\uE130', GAP = '\uE131', BIG_GAP = '\uE132', CHECK = '\uE133';
@@ -89,28 +90,21 @@ public final class CooldownHud {
         bar = bar.append(channel(d, c1, id, true, width));
         bar = bar.append(glyphs(String.valueOf(BIG_GAP), null));
 
-        boolean fatigued = plugin.fatigue().isFatigued(id);
-        boolean flux = !fatigued && plugin.fluxActive(p, d.id());
-        // the totem is always drawn in your darkness colour (its border is a dark shade of it, like the icons):
-        // hollow normally, filled while your flux is active, solid black with fatigue
-        if (fatigued) bar = bar.append(glyphs(String.valueOf(FLUX_FILLED), BLACK));
-        else if (flux) bar = bar.append(glyphs(String.valueOf(FLUX_FILLED), mine));
-        else bar = bar.append(glyphs(String.valueOf(FLUX_OUTLINE), mine));
-
         bar = bar.append(glyphs(String.valueOf(BIG_GAP), null));
         if (c2 != null) bar = bar.append(channel(d, c2, id, !cursed, width));
         p.sendActionBar(bar);
     }
 
     /** Width of a channel's cooldown field in cells: 5 for "ready" / a number, 9 for two charges side by side. */
-    private static int cells(Channel ch) { return ch.hudSlots(new UUID(0, 0)) != null ? DUAL_CELLS : FIELD_CELLS; }
+    private static int cells(Channel ch) { long[] s = ch.hudSlots(new UUID(0, 0)); return s != null && s.length > 1 ? DUAL_CELLS : FIELD_CELLS; }
 
     /** icon, then "ready" / the seconds left, or for two-charge channels one small field per charge. */
     private Component channel(Darkness d, Channel ch, UUID id, boolean usable, int width) {
         Character icon = ICONS.get(ch.id());
         long[] slots = ch.hudSlots(id);
         long left;
-        if (slots != null) {
+        if (slots != null && slots.length == 1) { left = slots[0]; slots = null; }
+        else if (slots != null) {
             long best = Long.MAX_VALUE;
             for (long s : slots) best = Math.min(best, s);
             left = best; // the icon is lit while at least one charge is ready
