@@ -120,4 +120,4 @@ null-totem-undying:
 
 # ---- ability feedback ----
 feedback:
-  mode: top               # top = text at the top of the screen for 3s (needs the pack for a clean look) | chat | off
+  mode: chat              # chat | top (text at the top of the screen for 3s, needs the pack) | off
