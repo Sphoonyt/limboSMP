@@ -25,7 +25,7 @@ import java.util.Objects;
  * Models (all flat):
  *   RING   - the black hole's accretion ring (one plane, spin it with the right rotation)
  *   LINK   - an Enchain chain link (two crossing planes so it reads from every angle; long axis = local Y)
- *   IMPACT - the starburst when Propel dashes through someone (one plane, used billboarded)
+ *   IMPACT - the starburst (was Propel's dash impact) through someone (one plane, used billboarded)
  *   HALO   - Temporal Repose's halo (one flat ellipse, used billboarded around the vertical axis)
  *   SHARD  - a Reality Shatter energy shard (two crossing planes; long axis = local Y)
  */

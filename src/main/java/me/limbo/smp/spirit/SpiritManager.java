@@ -64,11 +64,13 @@ public final class SpiritManager implements Listener, CommandExecutor {
 
     private final LimboPlugin plugin;
     private final NamespacedKey craftKey;
+    private final NamespacedKey cursedCraftKey;
     private BukkitTask tabTask;
 
     public SpiritManager(LimboPlugin plugin) {
         this.plugin = plugin;
         this.craftKey = new NamespacedKey(plugin, "spirit_soul");
+        this.cursedCraftKey = new NamespacedKey(plugin, "spirit_soul_cursed");
     }
 
     // ------------------------------------------------------------ lifecycle
@@ -80,6 +82,14 @@ public final class SpiritManager implements Listener, CommandExecutor {
         r.addIngredient(Material.PLAYER_HEAD);
         Bukkit.removeRecipe(craftKey);
         Bukkit.addRecipe(r);
+        // Spirit Lantern + a cursed item = the soul of the item's owner, with their darkness as it is NOW
+        java.util.List<Material> all = new java.util.ArrayList<>();
+        for (Material m : Material.values()) if (m.isItem() && !m.isAir() && !m.isLegacy()) all.add(m);
+        ShapelessRecipe r2 = new ShapelessRecipe(cursedCraftKey, plugin.items().createSoul(new UUID(0, 0), "Player", Bukkit.createProfile("Steve"), null));
+        r2.addIngredient(new RecipeChoice.ExactChoice(plugin.items().createLantern()));
+        r2.addIngredient(new RecipeChoice.MaterialChoice(all));
+        Bukkit.removeRecipe(cursedCraftKey);
+        Bukkit.addRecipe(r2);
         tabTask = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
             for (Player p : Bukkit.getOnlinePlayers()) refreshTab(p);
         }, 40L, 40L);
@@ -89,6 +99,7 @@ public final class SpiritManager implements Listener, CommandExecutor {
         if (tabTask != null) tabTask.cancel();
         tabTask = null;
         Bukkit.removeRecipe(craftKey);
+        Bukkit.removeRecipe(cursedCraftKey);
     }
 
     // ------------------------------------------------------------ rules
@@ -98,7 +109,10 @@ public final class SpiritManager implements Listener, CommandExecutor {
     public int spirit(UUID id) { return data().getSpirit(id); }
 
     /** 0.9 at 7-8, 1.0 at 5-6, then 1.2 / 1.3 / 1.4 / 1.5 down to 1. */
-    public double cooldownMultiplier(UUID id) { return COOLDOWN[spirit(id)]; }
+    public double cooldownMultiplier(UUID id) {
+        double m = COOLDOWN[spirit(id)];
+        return plugin.fatigue().isFatigued(id) ? m * 1.5 : m; // darkness fatigue: cooldowns run 50% slower
+    }
 
     /** How long fatigue lasts in ms for this player; -1 = immune (spirit 8). */
     public long fatigueMillis(UUID id) {
@@ -202,6 +216,18 @@ public final class SpiritManager implements Listener, CommandExecutor {
     @EventHandler
     public void onPrepare(PrepareItemCraftEvent e) {
         Recipe r = e.getRecipe();
+        if (r instanceof Keyed ck && ck.getKey().equals(cursedCraftKey)) {
+            ItemStack cursedItem = null;
+            for (ItemStack s : e.getInventory().getMatrix()) if (plugin.cursed().isCursed(s)) cursedItem = s;
+            UUID owner = cursedItem == null ? null : plugin.cursed().owner(cursedItem);
+            if (owner == null) { e.getInventory().setResult(null); return; }
+            String name = plugin.cursed().ownerName(cursedItem);
+            String did = plugin.data().getDarknessId(owner); // their darkness right now, not when the item was dropped
+            Darkness nd = did == null ? null : plugin.registry().get(did);
+            PlayerProfile prof = Bukkit.createProfile(owner, name);
+            e.getInventory().setResult(plugin.items().createSoul(owner, name != null ? name : "Unknown", prof, nd));
+            return;
+        }
         if (!(r instanceof Keyed k) || !k.getKey().equals(craftKey)) return;
         ItemStack head = null;
         for (ItemStack s : e.getInventory().getMatrix()) if (plugin.items().isMarkedHead(s)) head = s;

@@ -126,7 +126,6 @@ public final class LimboPlugin extends JavaPlugin {
         rifts.load();
         crafting.reload();
         events.load();
-        if (cursed.enabled() && cursed.current() == null && !cursed.pool().isEmpty()) cursed.roll(false);
 
         var pm = Bukkit.getPluginManager();
         pm.registerEvents(new PlayerListener(this), this);
@@ -236,6 +235,12 @@ public final class LimboPlugin extends JavaPlugin {
         if (passivesActive(p, darknessId)) return true;
         return me.limbo.smp.darkness.chimera.CopycatPassive.isCopying(p.getUniqueId(), darknessId, passiveId)
                 && passivesActive(p, ChimeraDarkness.ID);
+    }
+
+    /** A flux passive is on: orb held (or Chimera is copying it, see CopycatPassive). */
+    public boolean fluxEnabled(Player p, String darknessId, String passiveId) {
+        if (fluxActive(p, darknessId)) return true;
+        return me.limbo.smp.darkness.chimera.CopycatPassive.isCopying(p.getUniqueId(), darknessId, passiveId) && fluxActive(p, ChimeraDarkness.ID);
     }
 
     /** True if the player's flux passive is running (totem in main hand or offhand). */

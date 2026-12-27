@@ -46,14 +46,12 @@ public final class ChainFx {
             ItemDisplay d = links.get(i);
             FlatFx.move(d, at, 1);
             FlatFx.shape(d, scale, align, roll, 1);
-            // sparks wrapping the chain: two motes per link, orbiting it, plus the odd ember drifting off
-            double ang = tick * 0.35 + i * 1.3;
-            for (int k = 0; k < 2; k++) {
-                double a = ang + k * Math.PI;
-                Location pl = at.clone().add(side.clone().multiply(Math.cos(a) * 0.28)).add(up.clone().multiply(Math.sin(a) * 0.28));
-                w.spawnParticle(org.bukkit.Particle.DUST, pl, 1, 0, 0, 0, 0, new org.bukkit.Particle.DustOptions(org.bukkit.Color.fromRGB(176, 24, 48), 0.7f), true);
+            // a faint orbiting mote on every other link (no fire)
+            if (i % 2 == 0) {
+                double a = tick * 0.35 + i * 1.3;
+                Location pl = at.clone().add(side.clone().multiply(Math.cos(a) * 0.26)).add(up.clone().multiply(Math.sin(a) * 0.26));
+                w.spawnParticle(org.bukkit.Particle.DUST, pl, 1, 0, 0, 0, 0, new org.bukkit.Particle.DustOptions(org.bukkit.Color.fromRGB(176, 24, 48), 0.6f), true);
             }
-            if (tick % 5 == i % 5) w.spawnParticle(org.bukkit.Particle.SMALL_FLAME, at, 1, 0.15, 0.15, 0.15, 0.01, null, true);
         }
     }
 

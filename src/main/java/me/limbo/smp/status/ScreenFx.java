@@ -59,7 +59,7 @@ public final class ScreenFx implements Listener {
         BLACK_FLASH("black_flash", "Black Flash", BossBar.Color.RED, 1, null, 0, 0, false),
         CONSTRUCT("construct", "Unseen", BossBar.Color.BLUE, 1, null, 0, 0, false),
         // ambient: always loses to the statuses above
-        FATIGUE("fatigue", "Darkness fatigue", BossBar.Color.WHITE, 0, null, 0, 0, false);
+        FATIGUE("fatigue", "Darkness fatigue", BossBar.Color.PURPLE, 0, null, 0, 0, true);
 
         final String file;
         final String title;
@@ -181,8 +181,8 @@ public final class ScreenFx implements Listener {
     /** Ambient layers (darkness fatigue) call this every tick they are true; they stop the moment it isn't. */
     public void ambient(Player p, Fx fx, boolean on) {
         if (!on) return;
-        if (fx == Fx.FATIGUE && !plugin.getConfig().getBoolean("screen-fx.fatigue-shader", true)) return;
-        show(p, fx, 24);
+        long left = fx == Fx.FATIGUE ? plugin.fatigue().remainingMillis(p.getUniqueId()) : 1200L;
+        if (left > 0) show(p, fx, (int) (left / 50L) + 1); // the real time left, so its boss bar counts down
     }
 
     public boolean isShowing(UUID id, Fx fx) {
@@ -256,6 +256,7 @@ public final class ScreenFx implements Listener {
 
     private void apply(Player p, Fx fx, int from, int to) {
         if (!shaders()) return;
+        if (fx == Fx.FATIGUE && !plugin.getConfig().getBoolean("screen-fx.fatigue-shader", true)) return; // (its boss bar always shows)
         if (to < OFF) post(p, true, fx.file + "_" + to);   // add the new strength first so there is never a bare frame...
         if (from < OFF) post(p, false, fx.file + "_" + from); // ...then drop the old one (same tick)
     }
@@ -296,7 +297,7 @@ public final class ScreenFx implements Listener {
     // ------------------------------------------------------------ boss bars (mode bossbar / both)
 
     private void updateBar(Player p, Fx fx, Entry e, long now) {
-        if (!(bars() || fx.bar) || fx.layer != 1) { dropBar(p, e); return; }
+        if (!(bars() || fx.bar) || fx.layer == 2) { dropBar(p, e); return; }
         if (e.until <= now) { dropBar(p, e); return; }
         long total = Math.max(1L, e.until - e.start);
         float progress = Math.max(0f, Math.min(1f, (e.until - now) / (float) total));

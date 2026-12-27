@@ -37,6 +37,12 @@ public final class FatigueManager {
         until.put(id, now + len);
     }
 
+    /** Milliseconds of fatigue left (0 = none). */
+    public long remainingMillis(UUID id) {
+        Long u = until.get(id);
+        return u == null ? 0L : Math.max(0L, u - System.currentTimeMillis());
+    }
+
     public boolean isFatigued(UUID id) {
         Long u = until.get(id);
         if (u == null) return false;

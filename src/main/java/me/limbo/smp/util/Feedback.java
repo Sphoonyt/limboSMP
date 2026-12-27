@@ -16,7 +16,7 @@ import java.util.UUID;
 /**
  * Ability feedback ("activated X", "you have been affected by X from Y").
  *
- * feedback.mode: top (default) shows it as a line of text at the TOP of the screen for 3 seconds, then fades it out in
+ * feedback.mode: chat (default) sends it to chat; "top" shows it as a line of text at the TOP of the screen for 3 seconds, then fades it out in
  * steps and removes it; chat sends it to chat instead; off sends nothing.
  * "top" is a yellow boss bar whose bar graphics the resource pack makes fully transparent
  * (assets/minecraft/textures/gui/sprites/boss_bar/yellow_*.png), so only the text shows. Nothing else uses yellow bars.
@@ -54,7 +54,7 @@ public final class Feedback {
 
     private static void send(Player p, java.util.function.Function<String[], String> render) {
         LimboPlugin pl = LimboPlugin.get();
-        String mode = pl.getConfig().getString("feedback.mode", "top").toLowerCase();
+        String mode = pl.getConfig().getString("feedback.mode", "chat").toLowerCase();
         if (mode.equals("off")) return;
         if (mode.equals("chat")) { Msg.send(p, render.apply(STAGES[0])); return; }
 

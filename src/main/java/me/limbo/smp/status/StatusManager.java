@@ -74,6 +74,9 @@ public final class StatusManager implements Listener {
         this.plugin = plugin;
         stunMove = new NamespacedKey(plugin, "stun_move");
         stunJump = new NamespacedKey(plugin, "stun_jump");
+        fastAttack = new NamespacedKey(plugin, "timefast_attack");
+        fastBreak = new NamespacedKey(plugin, "timefast_break");
+        fastMove = new NamespacedKey(plugin, "timefast_move");
         slowMove = new NamespacedKey(plugin, "timeslow_move");
         slowJump = new NamespacedKey(plugin, "timeslow_jump");
         slowGravity = new NamespacedKey(plugin, "timeslow_gravity");
@@ -226,6 +229,36 @@ public final class StatusManager implements Listener {
         clearMod(e, Attribute.ATTACK_SPEED, slowAttack);
         clearMod(e, Attribute.BLOCK_BREAK_SPEED, slowBreak);
         if (wasPacket && e instanceof Player p && p.isOnline()) packets.send(p, 20.0f);
+    }
+
+    // ---------- time speed-up (Overclock) ----------
+
+    private final java.util.Map<UUID, BukkitTask> fastTasks = new HashMap<>();
+    private final NamespacedKey fastAttack, fastBreak, fastMove;
+
+    /**
+     * The reverse of slowTime: time runs `scale` times faster for ONE player (client tick rate raised by packet, plus
+     * attack and mining speed). If the packet can't be sent, movement speed is raised by the same factor instead.
+     */
+    public void speedUpTime(Player p, int ticks, double scale) {
+        UUID id = p.getUniqueId();
+        BukkitTask old = fastTasks.remove(id);
+        if (old != null) old.cancel();
+        boolean viaPacket = packets.send(p, (float) (20.0 * scale));
+        if (!viaPacket) setMod(p, Attribute.MOVEMENT_SPEED, fastMove, scale - 1.0);
+        setMod(p, Attribute.ATTACK_SPEED, fastAttack, scale - 1.0);
+        setMod(p, Attribute.BLOCK_BREAK_SPEED, fastBreak, scale - 1.0);
+        fastTasks.put(id, Bukkit.getScheduler().runTaskLater(plugin, () -> endFast(id, viaPacket), ticks));
+    }
+
+    private void endFast(UUID id, boolean viaPacket) {
+        fastTasks.remove(id);
+        Player p = Bukkit.getPlayer(id);
+        if (p == null) return;
+        clearMod(p, Attribute.MOVEMENT_SPEED, fastMove);
+        clearMod(p, Attribute.ATTACK_SPEED, fastAttack);
+        clearMod(p, Attribute.BLOCK_BREAK_SPEED, fastBreak);
+        if (viaPacket && p.isOnline()) packets.send(p, 20.0f);
     }
 
     public boolean isTimeSlowed(UUID id) {
