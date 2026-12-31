@@ -9,7 +9,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityPotionEffectEvent;
 import org.bukkit.potion.PotionEffect;
-import org.bukkit.potion.PotionEffectTypeCategory;
+import org.bukkit.potion.PotionEffectType;
 
 /** Shortens technique durations against a holder of Wealth. */
 public final class GoodAsGold implements Listener {
@@ -30,7 +30,7 @@ public final class GoodAsGold implements Listener {
     public void onEffect(EntityPotionEffectEvent e) {
         if (applying || e.getCause() != EntityPotionEffectEvent.Cause.PLUGIN || !(e.getEntity() instanceof Player p)) return;
         PotionEffect n = e.getNewEffect();
-        if (n == null || n.getDuration() <= 20 || n.getType().getCategory() != PotionEffectTypeCategory.HARMFUL) return;
+        if (n == null || n.getDuration() <= 20 || n.getType().getEffectCategory() != PotionEffectType.Category.HARMFUL) return;
         int shorter = shorten(p, n.getDuration());
         if (shorter == n.getDuration()) return;
         e.setCancelled(true);
