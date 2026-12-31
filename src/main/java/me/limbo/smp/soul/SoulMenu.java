@@ -108,7 +108,7 @@ public final class SoulMenu implements Listener {
         if (targets.isEmpty()) {
             ItemStack none = new ItemStack(Material.BARRIER);
             ItemMeta m = none.getItemMeta();
-            m.displayName(line("<red>Nobody online has this darkness"));
+            m.displayName(line("<red>Nobody online has this technique"));
             none.setItemMeta(m);
             inv.setItem(4, none);
         }
@@ -154,7 +154,7 @@ public final class SoulMenu implements Listener {
         }
         boolean consume = plugin.getConfig().getBoolean("souls.tracking-consumes-soul", true);
         if (consume && !plugin.items().consumeSoul(p, h.darknessId)) {
-            Msg.send(p, "<red>You need a player soul with this darkness.");
+            Msg.send(p, "<red>You need a player soul with this technique.");
             Bukkit.getScheduler().runTask(plugin, () -> p.closeInventory());
             return;
         }

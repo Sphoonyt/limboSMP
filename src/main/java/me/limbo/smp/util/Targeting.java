@@ -34,8 +34,6 @@ public final class Targeting {
             LimboPlugin pl = LimboPlugin.get();
             // caster trusts victim -> caster's abilities never affect victim
             if (pl.trust().isTrusting(caster.getUniqueId(), pv.getUniqueId())) return false;
-            // an evolved Chimera is treated as trusted by every player's abilities
-            if (me.limbo.smp.darkness.chimera.Evolution.isEvolved(pv.getUniqueId())) return false;
             // Serenity ceasefire: ceasefired players can't harm players; the caster also can't be harmed
             if (pl.status().isCeasefire(caster.getUniqueId()) || pl.status().isProtected(pv.getUniqueId())) return false;
         }

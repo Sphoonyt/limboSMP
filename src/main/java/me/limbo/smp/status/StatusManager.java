@@ -77,6 +77,8 @@ public final class StatusManager implements Listener {
         fastAttack = new NamespacedKey(plugin, "timefast_attack");
         fastBreak = new NamespacedKey(plugin, "timefast_break");
         fastMove = new NamespacedKey(plugin, "timefast_move");
+        fastJump = new NamespacedKey(plugin, "timefast_jump");
+        fastGravity = new NamespacedKey(plugin, "timefast_gravity");
         slowMove = new NamespacedKey(plugin, "timeslow_move");
         slowJump = new NamespacedKey(plugin, "timeslow_jump");
         slowGravity = new NamespacedKey(plugin, "timeslow_gravity");
@@ -107,6 +109,7 @@ public final class StatusManager implements Listener {
     // ---------- stun ----------
 
     public void stun(LivingEntity e, int ticks) {
+        ticks = me.limbo.smp.darkness.wealth.GoodAsGold.shorten(e, ticks);
         UUID id = e.getUniqueId();
         BukkitTask old = stunTasks.remove(id);
         if (old != null) old.cancel();
@@ -188,6 +191,7 @@ public final class StatusManager implements Listener {
      * Mobs always use the attribute path.
      */
     public void slowTime(LivingEntity e, int ticks) {
+        ticks = me.limbo.smp.darkness.wealth.GoodAsGold.shorten(e, ticks);
         UUID id = e.getUniqueId();
         BukkitTask old = slowTasks.remove(id);
         if (old != null) old.cancel();
@@ -234,7 +238,7 @@ public final class StatusManager implements Listener {
     // ---------- time speed-up (Overclock) ----------
 
     private final java.util.Map<UUID, BukkitTask> fastTasks = new HashMap<>();
-    private final NamespacedKey fastAttack, fastBreak, fastMove;
+    private final NamespacedKey fastAttack, fastBreak, fastMove, fastJump, fastGravity;
 
     /**
      * The reverse of slowTime: time runs `scale` times faster for ONE player (client tick rate raised by packet, plus
@@ -244,21 +248,25 @@ public final class StatusManager implements Listener {
         UUID id = p.getUniqueId();
         BukkitTask old = fastTasks.remove(id);
         if (old != null) old.cancel();
-        boolean viaPacket = packets.send(p, (float) (20.0 * scale));
-        if (!viaPacket) setMod(p, Attribute.MOVEMENT_SPEED, fastMove, scale - 1.0);
+        // The client never ticks faster than 20 tps, so "faster time" is built from attributes:
+        // speed and jump x scale, gravity x scale^2 (same jump height, less air time), attack and mining x scale.
+        setMod(p, Attribute.MOVEMENT_SPEED, fastMove, scale - 1.0);
+        setMod(p, Attribute.JUMP_STRENGTH, fastJump, scale - 1.0);
+        setMod(p, Attribute.GRAVITY, fastGravity, scale * scale - 1.0);
         setMod(p, Attribute.ATTACK_SPEED, fastAttack, scale - 1.0);
         setMod(p, Attribute.BLOCK_BREAK_SPEED, fastBreak, scale - 1.0);
-        fastTasks.put(id, Bukkit.getScheduler().runTaskLater(plugin, () -> endFast(id, viaPacket), ticks));
+        fastTasks.put(id, Bukkit.getScheduler().runTaskLater(plugin, () -> endFast(id), ticks));
     }
 
-    private void endFast(UUID id, boolean viaPacket) {
+    private void endFast(UUID id) {
         fastTasks.remove(id);
         Player p = Bukkit.getPlayer(id);
         if (p == null) return;
         clearMod(p, Attribute.MOVEMENT_SPEED, fastMove);
+        clearMod(p, Attribute.JUMP_STRENGTH, fastJump);
+        clearMod(p, Attribute.GRAVITY, fastGravity);
         clearMod(p, Attribute.ATTACK_SPEED, fastAttack);
         clearMod(p, Attribute.BLOCK_BREAK_SPEED, fastBreak);
-        if (viaPacket && p.isOnline()) packets.send(p, 20.0f);
     }
 
     public boolean isTimeSlowed(UUID id) {
@@ -297,6 +305,7 @@ public final class StatusManager implements Listener {
     // ---------- grounded (Axiom Dagger): can't jump, can't throw wind charges ----------
 
     public void ground(LivingEntity e, int ticks) {
+        ticks = me.limbo.smp.darkness.wealth.GoodAsGold.shorten(e, ticks);
         UUID id = e.getUniqueId();
         BukkitTask old = groundTasks.remove(id);
         if (old != null) old.cancel();
@@ -360,6 +369,7 @@ public final class StatusManager implements Listener {
     private final Map<UUID, Long> silencedUntil = new HashMap<>();
 
     public void silence(LivingEntity e, int ticks) {
+        ticks = me.limbo.smp.darkness.wealth.GoodAsGold.shorten(e, ticks);
         long until = System.currentTimeMillis() + ticks * 50L;
         silencedUntil.merge(e.getUniqueId(), until, Math::max);
     }

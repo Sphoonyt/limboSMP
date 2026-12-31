@@ -3,12 +3,9 @@ package me.limbo.smp;
 import me.limbo.smp.command.LimboCommand;
 import me.limbo.smp.command.TrustCommand;
 import me.limbo.smp.darkness.Darkness;
-import me.limbo.smp.darkness.ChimeraDarkness;
 import me.limbo.smp.darkness.DarknessRegistry;
 import me.limbo.smp.darkness.EntropyDarkness;
-import me.limbo.smp.darkness.IgnitionDarkness;
 import me.limbo.smp.darkness.InertiaDarkness;
-import me.limbo.smp.darkness.ReflectionDarkness;
 import me.limbo.smp.darkness.SerenityDarkness;
 import me.limbo.smp.darkness.SingularityDarkness;
 import me.limbo.smp.data.PlayerDataManager;
@@ -65,6 +62,8 @@ public final class LimboPlugin extends JavaPlugin {
     private Unlocks unlocks;
     private CursedItems cursed;
     private ScreenFx screenFx;
+    private LimboCommand limboCommand;
+    private me.limbo.smp.util.BlackBorder blackBorder;
     private SpiritManager spirit;
     private NullTotemGuard totemGuard;
     private me.limbo.smp.item.ShatterVault vault;
@@ -85,13 +84,13 @@ public final class LimboPlugin extends JavaPlugin {
         saveDefaultConfig();
 
         registry = new DarknessRegistry();
-        registry.register(new IgnitionDarkness());
         registry.register(new SerenityDarkness());
         registry.register(new EntropyDarkness());
         registry.register(new InertiaDarkness());
-        registry.register(new ReflectionDarkness());
         registry.register(new SingularityDarkness());
-        registry.register(new ChimeraDarkness());
+        registry.register(new me.limbo.smp.darkness.WealthDarkness());
+        registry.register(new me.limbo.smp.darkness.SparkDarkness());
+        registry.register(new me.limbo.smp.darkness.OceanDarkness());
 
         items = new LimboItems(this);
         items.loadCoreSkin();
@@ -151,6 +150,10 @@ public final class LimboPlugin extends JavaPlugin {
         pm.registerEvents(totemGuard, this);
         pm.registerEvents(new me.limbo.smp.item.StewListener(this), this);
         pm.registerEvents(vault, this);
+        pm.registerEvents(new me.limbo.smp.item.ProgressionBrewing(this), this);
+        pm.registerEvents(new me.limbo.smp.darkness.wealth.GoodAsGold(this), this);
+        blackBorder = new me.limbo.smp.util.BlackBorder(this);
+        me.limbo.smp.util.Afterimages.purge();
         pm.registerEvents(autoEnchants, this);
         for (Darkness d : registry.all()) {
             for (var l : d.listeners()) pm.registerEvents(l, this);
@@ -158,12 +161,14 @@ public final class LimboPlugin extends JavaPlugin {
 
         TrustCommand trustCmd = new TrustCommand(this);
         LimboCommand limboCmd = new LimboCommand(this, trustCmd);
+        this.limboCommand = limboCmd;
         getCommand("limbo").setExecutor(limboCmd);
         getCommand("limbo").setTabCompleter(limboCmd);
         getCommand("withdraw").setExecutor(spirit);
         getCommand("trust").setExecutor(trustCmd);
         getCommand("trust").setTabCompleter(trustCmd);
 
+        blackBorder.start();
         screenFx.start();
         spirit.start();
         cooldownHud.start();
@@ -177,17 +182,20 @@ public final class LimboPlugin extends JavaPlugin {
 
         // players already online (e.g. /reload)
         Bukkit.getOnlinePlayers().forEach(data::assignIfMissing);
-        getLogger().info("LimboSMP enabled with " + registry.all().size() + " darknesses ("
+        getLogger().info("LimboSMP enabled with " + registry.all().size() + " techniques ("
                 + registry.freeSlots() + " slots free).");
     }
 
     @Override
     public void onDisable() {
+        if (limboCommand != null) limboCommand.shutdown();
         if (menu != null) menu.shutdown();
         if (events != null) events.shutdown();
         if (cursed != null) cursed.shutdown();
         if (ritual != null) ritual.shutdown();
         if (screenFx != null) screenFx.shutdown();
+        if (blackBorder != null) blackBorder.shutdown();
+        me.limbo.smp.util.Afterimages.purge();
         if (spirit != null) spirit.shutdown();
         if (vault != null) vault.shutdown();
         if (cooldownHud != null) cooldownHud.shutdown();
@@ -227,21 +235,11 @@ public final class LimboPlugin extends JavaPlugin {
         return !fatigue.isFatigued(p.getUniqueId()) || items.isHoldingOrb(p);
     }
 
-    /**
-     * True if this specific flat passive is running for the player: either it's theirs (their darkness' passives are
-     * active) or a Chimera is currently copying it with Copycat. Second flat passives check this version.
-     */
-    public boolean passiveEnabled(Player p, String darknessId, String passiveId) {
-        if (passivesActive(p, darknessId)) return true;
-        return me.limbo.smp.darkness.chimera.CopycatPassive.isCopying(p.getUniqueId(), darknessId, passiveId)
-                && passivesActive(p, ChimeraDarkness.ID);
-    }
+    /** True if this flat passive is running for the player. */
+    public boolean passiveEnabled(Player p, String techniqueId, String passiveId) { return passivesActive(p, techniqueId); }
 
-    /** A flux passive is on: orb held (or Chimera is copying it, see CopycatPassive). */
-    public boolean fluxEnabled(Player p, String darknessId, String passiveId) {
-        if (fluxActive(p, darknessId)) return true;
-        return me.limbo.smp.darkness.chimera.CopycatPassive.isCopying(p.getUniqueId(), darknessId, passiveId) && fluxActive(p, ChimeraDarkness.ID);
-    }
+    /** A flux passive is on: orb held. */
+    public boolean fluxEnabled(Player p, String techniqueId, String passiveId) { return fluxActive(p, techniqueId); }
 
     /** True if the player's flux passive is running (totem in main hand or offhand). */
     public boolean fluxActive(Player p, String darknessId) {

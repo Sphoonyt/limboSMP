@@ -38,7 +38,6 @@ public final class Feedback {
     /** To whoever is hit by a channel (good or bad): "<channel> from <player>". */
     public static void affected(Entity target, String channel, Player source) {
         if (!(target instanceof Player t) || t.getUniqueId().equals(source.getUniqueId())) return;
-        me.limbo.smp.darkness.chimera.GlobalAdaptationFlux.onAffected(target, channel, source);
         String key = t.getUniqueId() + ":" + channel + ":" + source.getUniqueId();
         long now = System.currentTimeMillis();
         Long prev = last.get(key);

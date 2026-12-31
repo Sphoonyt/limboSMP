@@ -44,7 +44,6 @@ public final class TrueDamage {
         double after = victim.getHealth() + victim.getAbsorptionAmount();
         if (after >= before) return false; // damage was cancelled (protection plugin, resistance...)
 
-        amount = me.limbo.smp.darkness.chimera.GlobalAdaptationFlux.filterTrue(caster, victim, amount); // Chimera flux
         if (resistance) {
             org.bukkit.potion.PotionEffect res = victim.getPotionEffect(org.bukkit.potion.PotionEffectType.RESISTANCE);
             if (res != null) amount *= Math.max(0.0, 1.0 - 0.2 * (res.getAmplifier() + 1));

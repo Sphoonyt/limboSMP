@@ -26,7 +26,7 @@ import java.util.Objects;
  *   RING   - the black hole's accretion ring (one plane, spin it with the right rotation)
  *   LINK   - an Enchain chain link (two crossing planes so it reads from every angle; long axis = local Y)
  *   IMPACT - the starburst (was Propel's dash impact) through someone (one plane, used billboarded)
- *   HALO   - Temporal Repose's halo (one flat ellipse, used billboarded around the vertical axis)
+ *   CIRCLE - Temporal Repose's ring, laid flat under the victim
  *   SHARD  - a Reality Shatter energy shard (two crossing planes; long axis = local Y)
  */
 public final class FlatFx {
@@ -35,7 +35,8 @@ public final class FlatFx {
     public static final NamespacedKey RING = key("limbo:effects/black_hole_ring");
     public static final NamespacedKey LINK = key("limbo:effects/chain_link");
     public static final NamespacedKey IMPACT = key("limbo:effects/impact");
-    public static final NamespacedKey HALO = key("limbo:effects/halo");
+    public static final NamespacedKey CIRCLE = key("limbo:effects/repose_circle");
+    public static final NamespacedKey RAINDROP = key("limbo:effects/raindrop");
     public static final NamespacedKey SHARD = key("limbo:effects/shard");
     public static final NamespacedKey FURNACE_BOLT = key("limbo:effects/furnace_bolt");
 
