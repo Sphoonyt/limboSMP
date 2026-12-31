@@ -1,12 +1,12 @@
 name: LimboSMP
 version: '${version}'
 main: me.limbo.smp.LimboPlugin
-api-version: '26.3'
-description: Limbo SMP - darknesses, null totems and shadow rifts.
+api-version: '26.4'
+description: Limbo SMP - techniques, null totems and shadow rifts.
 commands:
   limbo:
     description: Limbo SMP main command
-    usage: /limbo <darknessinfo|trust|...>
+    usage: /limbo <info|trust|...>
   withdraw:
     description: Withdraw one spirit into a Spirit Lantern
     usage: /withdraw
