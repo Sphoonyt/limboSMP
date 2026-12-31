@@ -9,7 +9,7 @@ import org.bukkit.Color;
 
 /** Inertia - speed, resistance to change, immovability. Teal (light and dark). */
 public final class InertiaDarkness extends Darkness {
-    public static final String ID = "inertia";
+    public static final String ID = "blur";
     /** Light teal: main accent. */
     public static final Color LIGHT = Color.fromRGB(64, 224, 208);
     /** Dark teal: used as the start colour of dust transitions. */
@@ -17,7 +17,7 @@ public final class InertiaDarkness extends Darkness {
     public static final Color COLOR = LIGHT;
 
     public InertiaDarkness() {
-        super(ID, "Inertia", "Speed, resistance to change, immovability.", COLOR);
+        super(ID, "Blur", "Speed, resistance to change, immovability.", COLOR);
         addPassive(new SpeedPassive());
         addFluxPassive(new ComboPassive());
         addFluxPassive(new QuickChargesPassive()); // "Fast Paced"

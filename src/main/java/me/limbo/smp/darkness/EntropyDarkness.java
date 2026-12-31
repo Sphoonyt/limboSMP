@@ -9,11 +9,11 @@ import org.bukkit.Color;
 
 /** Entropy - decay, disorder, disruption. Dark crimson red. */
 public final class EntropyDarkness extends Darkness {
-    public static final String ID = "entropy";
+    public static final String ID = "blood";
     public static final Color COLOR = Color.fromRGB(150, 20, 40);
 
     public EntropyDarkness() {
-        super(ID, "Entropy", "Decay, disorder, disruption.", COLOR);
+        super(ID, "Blood", "Decay, disorder, disruption.", COLOR);
         addPassive(new StrengthPassive());
         addFluxPassive(new DisruptionPassive());
         addFluxPassive(new SpinecutterFlux());

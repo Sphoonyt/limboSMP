@@ -9,11 +9,11 @@ import org.bukkit.Color;
 
 /** Vitality - stillness, nature, healing. Cherry blossom pink. */
 public final class SerenityDarkness extends Darkness {
-    public static final String ID = "vitality";
+    public static final String ID = "life";
     public static final Color COLOR = Color.fromRGB(255, 175, 205);
 
     public SerenityDarkness() {
-        super(ID, "Vitality", "Stillness, nature, healing.", COLOR);
+        super(ID, "Life", "Stillness, nature, healing.", COLOR);
         addPassive(new SustainedHeal());
         addFluxPassive(new CleansingPassive());
         addFluxPassive(new EfficientEating());

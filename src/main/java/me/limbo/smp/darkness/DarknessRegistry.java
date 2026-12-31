@@ -10,7 +10,9 @@ public final class DarknessRegistry {
     public static final int MAX_SLOTS = 8;
 
     /** Old ids from before the renames; players.yml / souls using them keep working. */
-    private static final Map<String, String> ALIASES = Map.of("ignition", "incendiary", "serenity", "vitality");
+    private static final Map<String, String> ALIASES = Map.of(
+            "entropy", "blood", "inertia", "blur", "singularity", "gravity", "vitality", "life", "serenity", "life",
+            "chimera", "wealth", "incendiary", "spark", "ignition", "spark", "reflection", "ocean");
 
     private final Map<String, Darkness> darknesses = new LinkedHashMap<>();
 
@@ -27,14 +29,8 @@ public final class DarknessRegistry {
 
     public Darkness get(String id) { return id == null ? null : darknesses.get(normalize(id)); }
     public List<Darkness> all() { return new ArrayList<>(darknesses.values()); }
-    /** Darknesses that can be rolled / given as rewards. Incendiary and Reflection are switched off (still implemented, /limbo set works). */
-    private static final java.util.Set<String> DISABLED_FOR_ROLLS = java.util.Set.of("incendiary", "reflection");
-
-    public List<Darkness> rollable() {
-        List<Darkness> out = new ArrayList<>();
-        for (Darkness d : darknesses.values()) if (!DISABLED_FOR_ROLLS.contains(d.id())) out.add(d);
-        return out;
-    }
+    /** Techniques that can be rolled or given as rewards (all of them). */
+    public List<Darkness> rollable() { return all(); }
 
     public List<String> ids() { return new ArrayList<>(darknesses.keySet()); }
     public int freeSlots() { return MAX_SLOTS - darknesses.size(); }

@@ -15,7 +15,6 @@ import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -24,7 +23,7 @@ import java.util.UUID;
  * raised, and attack and mining speed with it) and you take no knockback at all. Coloured afterimages of you are
  * left behind as you move. 60s cooldown.
  */
-public final class Overclock extends Channel {
+public final class Overclock extends Channel implements org.bukkit.event.Listener {
     private static final String NAME = "Overclock";
     private static final int DURATION_TICKS = 160; // 8s
     private static final double SCALE = 1.4;
@@ -52,14 +51,18 @@ public final class Overclock extends Channel {
         BukkitRunnableHolder h = new BukkitRunnableHolder();
         h.task = new BukkitRunnable() {
             int t = 0;
-            final List<Location> trail = new ArrayList<>();
+            Location last = p.getLocation();
 
             @Override public void run() {
                 if (!p.isOnline() || p.isDead() || t >= DURATION_TICKS) { stop(id); return; }
-                // every 3 ticks leave an afterimage: a silhouette of coloured dust, a different hue each time
+                // an afterimage every 3 ticks while moving, cycling through hues
                 if (t % 3 == 0) {
-                    Color c = Color.fromRGB(java.awt.Color.HSBtoRGB((t * 0.017f) % 1f, 0.75f, 1f) & 0xFFFFFF);
-                    afterimage(p.getLocation(), c);
+                    Location now = p.getLocation();
+                    if (now.getWorld() == last.getWorld() && now.distanceSquared(last) > 0.09) {
+                        Color c = Color.fromRGB(java.awt.Color.HSBtoRGB((t * 0.017f) % 1f, 0.8f, 1f) & 0xFFFFFF);
+                        me.limbo.smp.util.Afterimages.spawn(last, p.isSneaking(), c, 10);
+                    }
+                    last = now;
                 }
                 t++;
             }
@@ -69,18 +72,10 @@ public final class Overclock extends Channel {
         return true;
     }
 
-    /** A body-shaped outline made of dust: head, shoulders, torso and legs. */
-    private static void afterimage(Location at, Color c) {
-        var w = at.getWorld();
-        Particle.DustOptions d = new Particle.DustOptions(c, 1.1f);
-        double yaw = Math.toRadians(at.getYaw());
-        double rx = Math.cos(yaw), rz = Math.sin(yaw); // shoulder axis
-        for (double y = 0.0; y <= 1.8; y += 0.2) {
-            double half = y > 1.4 ? (y > 1.6 ? 0.12 : 0.1) : (y > 0.8 ? 0.3 : 0.12); // legs, torso+arms, head
-            for (int s = -1; s <= 1; s += 2) {
-                w.spawnParticle(Particle.DUST, at.getX() + rx * half * s, at.getY() + y, at.getZ() + rz * half * s, 1, 0, 0, 0, 0, d, true);
-            }
-        }
+    /** Complete knockback immunity, explosions included. */
+    @org.bukkit.event.EventHandler(ignoreCancelled = true)
+    public void onKnockback(io.papermc.paper.event.entity.EntityKnockbackEvent e) {
+        if (running.containsKey(e.getEntity().getUniqueId())) e.setCancelled(true);
     }
 
     private void stop(UUID id) {

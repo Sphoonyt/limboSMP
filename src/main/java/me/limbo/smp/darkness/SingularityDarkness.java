@@ -9,13 +9,13 @@ import org.bukkit.Color;
 
 /** Singularity - gravity, collapse, the void between. Purple. */
 public final class SingularityDarkness extends Darkness {
-    public static final String ID = "singularity";
+    public static final String ID = "gravity";
     public static final Color COLOR = Color.fromRGB(150, 70, 230);
     /** Lighter purple used for rims and glints. */
     public static final Color LIGHT = Color.fromRGB(200, 150, 255);
 
     public SingularityDarkness() {
-        super(ID, "Singularity", "Gravity, collapse, the void between.", COLOR);
+        super(ID, "Gravity", "Gravity, collapse, the void between.", COLOR);
         addPassive(new BalancedFallPassive());
         addFluxPassive(new AntiGravityPassive());
         addFluxPassive(new InfinityFlux());

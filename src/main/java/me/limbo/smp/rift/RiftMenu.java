@@ -160,7 +160,7 @@ public final class RiftMenu implements Listener {
         int mins = (int) plugin.getConfig().getDouble("souls.track-minutes", 4.0);
         return button(Material.RECOVERY_COMPASS, "<#9b59ff>Soul Tracking",
                 "<gray>Shows a trail towards a player who",
-                "<gray>has the same darkness as your soul.",
+                "<gray>has the same technique as your soul.",
                 "",
                 "<gray>Lasts <white>" + mins + " minutes<gray>.",
                 consumes ? "<gray>Consumes <white>1 player soul <dark_gray>(you have " + souls + ")" : "<dark_gray>(you have " + souls + " souls)",

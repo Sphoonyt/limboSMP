@@ -43,7 +43,7 @@ public final class LimboItems {
     private volatile PlayerProfile coreProfile;
     private static final String CORE_SKIN_NAME = "NormalPlayerSus";
     /** Bump when the totem description format changes so existing totems get rewritten. */
-    private static final int TOTEM_VERSION = 7;
+    private static final int TOTEM_VERSION = 8;
 
     public LimboItems(LimboPlugin plugin) {
         this.plugin = plugin;
@@ -134,12 +134,12 @@ public final class LimboItems {
     private List<Component> totemLore(@Nullable Darkness d) {
         List<Component> l = new ArrayList<>();
         l.add(plain("<gray>" + SmallCaps.of("A Totem forged from the Limbo.")));
-        l.add(plain("<gray>" + SmallCaps.of("Grants you the ability to activate your darkness.")));
+        l.add(plain("<gray>" + SmallCaps.of("Grants you the ability to channel your darkness through your technique.")));
         if (d == null) return l;
 
         String c = "<" + hex(d.color()) + ">";
         l.add(Component.empty());
-        l.add(plain("<gray>" + SmallCaps.of("Darkness: ") + c + Msg.esc(SmallCaps.of(d.displayName()))));
+        l.add(plain("<gray>" + SmallCaps.of("Technique: ") + c + Msg.esc(SmallCaps.of(d.displayName()))));
         l.add(Component.empty());
         l.add(plain("<gray>" + SmallCaps.of("Passives:")));
         for (Passive p : d.passives()) l.add(plain(c + "- " + Msg.esc(SmallCaps.of(p.name()))));
@@ -190,7 +190,7 @@ public final class LimboItems {
         m.setPlayerProfile(profile);
         m.displayName(plain("<white>" + Msg.esc(victimName) + "'s Soul"));
         String c = d != null ? "<" + hex(d.color()) + ">" : "<gray>";
-        m.lore(List.of(plain(c + "Darkness: " + Msg.esc(d != null ? d.displayName() : "None"))));
+        m.lore(List.of(plain(c + "Technique: " + Msg.esc(d != null ? d.displayName() : "None"))));
         m.setEnchantmentGlintOverride(true);
         var pdc = m.getPersistentDataContainer();
         pdc.set(soulKey, PersistentDataType.STRING, victimId.toString());
@@ -210,7 +210,7 @@ public final class LimboItems {
         m.setPlayerProfile(victim.getPlayerProfile());
         String c = d != null ? "<" + hex(d.color()) + ">" : "<gray>";
         m.displayName(plain("<white>" + Msg.esc(victim.getName()) + "'s Head"));
-        m.lore(List.of(plain(c + "Darkness: " + Msg.esc(d != null ? d.displayName() : "None"))));
+        m.lore(List.of(plain(c + "Technique: " + Msg.esc(d != null ? d.displayName() : "None"))));
         var pdc = m.getPersistentDataContainer();
         pdc.set(headKey, PersistentDataType.STRING, d != null ? d.id() : "none");
         it.setItemMeta(m);

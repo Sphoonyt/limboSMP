@@ -31,6 +31,22 @@ public final class InputDispatcher {
 
     public CooldownManager cooldowns() { return cooldowns; }
 
+    /** For channels that start their own cooldown (usesCustomCooldown): spirit and cursed scaling included. */
+    public void startCooldown(UUID id, String techniqueId, Channel c, long millis, boolean cursed) {
+        if (free.contains(id)) return;
+        long base = cursed ? millis * 2 : millis;
+        cooldowns.set(id, techniqueId + ":" + c.id(), (long) (base * plugin.spirit().cooldownMultiplier(id)));
+    }
+
+    private final Set<UUID> free = new HashSet<>();
+
+    /** Testing tool (/limbo nocooldown). */
+    public boolean toggleFree(UUID id) {
+        if (free.remove(id)) return false;
+        free.add(id);
+        return true;
+    }
+
     public void forget(UUID id) { executing.remove(id); }
 
     public void dispatch(Player p, ChannelInput input, LivingEntity target, boolean offhand) {
@@ -52,6 +68,11 @@ public final class InputDispatcher {
             return;
         }
 
+        ItemStack held = (offhand ? p.getInventory().getItemInOffHand() : p.getInventory().getItemInMainHand());
+        for (Channel other : d.channels()) {
+            if (other.intercept(new ChannelContext(p, d, input, target, held, offhand, !plugin.items().isOrb(held)))) return;
+        }
+
         Channel c = d.channelFor(input);
         if (c == null) return;
 
@@ -61,7 +82,7 @@ public final class InputDispatcher {
         if (cursed && (!plugin.cursed().isActive(orb) || d.channels().isEmpty() || d.channels().get(0) != c)) return;
 
         String key = d.id() + ":" + c.id();
-        long left = c.usesCustomCooldown() ? 0 : cooldowns.remaining(id, key);
+        long left = cooldowns.remaining(id, key);
         if (left > 0) {
             return;
         }
@@ -70,12 +91,12 @@ public final class InputDispatcher {
         executing.add(id);
         try {
             if (c.execute(ctx)) {
-                if (!c.usesCustomCooldown()) {
+                if (!c.usesCustomCooldown() && !free.contains(id)) {
                     long base = cursed ? c.cooldownMillis() * 2 : c.cooldownMillis();
                     cooldowns.set(id, key, (long) (base * plugin.spirit().cooldownMultiplier(id))); // spirit: 0.9x .. 1.5x
                 }
                 Feedback.activated(p, c.name());
-                plugin.fatigue().record(p, d, c);
+                if (!free.contains(id)) plugin.fatigue().record(p, d, c);
             }
         } catch (Throwable t) {
             plugin.getLogger().severe("Channel " + key + " threw: " + t);

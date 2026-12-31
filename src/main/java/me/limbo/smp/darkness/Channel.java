@@ -51,6 +51,12 @@ public abstract class Channel {
     /** Called by /limbo cooldown reset (for channels with custom cooldowns). */
     public void onCooldownReset(java.util.UUID id) {}
 
+    /** Lets a channel that is mid-use take over another input (Raindrops). Return true if it was handled. */
+    public boolean intercept(ChannelContext ctx) { return false; }
+
+    /** True while the ability is still running and its cooldown has not started yet (the HUD bar stays empty). */
+    public boolean isActive(java.util.UUID id) { return false; }
+
     public String id() { return id; }
     public String name() { return name; }
     public String description() { return description; }

@@ -7,6 +7,14 @@ import java.util.UUID;
 public final class CooldownManager {
     private final Map<UUID, Map<String, Long>> expiries = new HashMap<>();
 
+    private final Map<UUID, Map<String, Long>> totals = new HashMap<>();
+
+    /** The full length the running cooldown started with (for the HUD bars). */
+    public long total(UUID id, String key) {
+        Map<String, Long> m = totals.get(id);
+        return m == null ? 0 : m.getOrDefault(key, 0L);
+    }
+
     public long remaining(UUID id, String key) {
         Map<String, Long> m = expiries.get(id);
         if (m == null) return 0;
@@ -18,6 +26,7 @@ public final class CooldownManager {
     }
 
     public void set(UUID id, String key, long millis) {
+        totals.computeIfAbsent(id, k -> new HashMap<>()).put(key, millis);
         expiries.computeIfAbsent(id, k -> new HashMap<>()).put(key, System.currentTimeMillis() + millis);
     }
 

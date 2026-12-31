@@ -103,7 +103,9 @@ public final class PlayerDataManager {
 
     /** Completely random pick among registered darknesses. Returns null if none registered. */
     public Darkness assignRandom(UUID id) {
-        List<Darkness> all = plugin.registry().rollable();
+        List<Darkness> all = new java.util.ArrayList<>(plugin.registry().rollable());
+        Darkness current = getDarkness(id);
+        if (current != null && all.size() > 1) all.remove(current); // a reroll never lands on what you already have
         if (all.isEmpty()) return null;
         Darkness d = all.get(ThreadLocalRandom.current().nextInt(all.size()));
         setDarkness(id, d.id());

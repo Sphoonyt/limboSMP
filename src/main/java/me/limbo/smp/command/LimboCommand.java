@@ -25,17 +25,21 @@ import java.util.Arrays;
 import java.util.List;
 
 public final class LimboCommand implements TabExecutor {
-    private static final List<String> PLAYER_SUBS = List.of("darknessinfo", "trust", "claim", "cursed");
+    private static final List<String> PLAYER_SUBS = List.of("trust", "claim", "cursed");
     private static final List<String> ADMIN_SUBS = List.of("set", "reset", "spirit", "darklock", "give",
             "rift", "cooldown", "reload", "debug", "event", "unlock", "lock", "unlocks", "reroll", "fx");
 
     private final LimboPlugin plugin;
     private final TrustCommand trustCmd;
+    private final ExtraCommands extra;
 
     public LimboCommand(LimboPlugin plugin, TrustCommand trustCmd) {
         this.plugin = plugin;
         this.trustCmd = trustCmd;
+        this.extra = new ExtraCommands(plugin);
     }
+
+    public void shutdown() { extra.endAllTrials(); }
 
     private boolean isAdmin(CommandSender s) { return s.hasPermission("limbo.admin"); }
 
@@ -44,12 +48,17 @@ public final class LimboCommand implements TabExecutor {
         if (a.length == 0) { help(s); return true; }
         String sub = a[0].toLowerCase();
         switch (sub) {
-            case "darknessinfo", "info" -> info(s);
+            case "info", "techniqueinfo", "darknessinfo" -> info(s, a.length > 1 ? plugin.registry().get(a[1]) : null);
+            case "techniques", "cooldowns", "flex", "spin", "oracle" -> extra.run(s, sub, a);
             case "trust" -> trustCmd.run(s, Arrays.copyOfRange(a, 1, a.length));
             case "claim" -> {
                 if (s instanceof Player p) plugin.rewards().claim(p); else Msg.send(s, "<red>Players only.");
             }
             case "cursed" -> cursed(s, a);
+            case "peek", "stats", "swap", "shuffle", "trial", "heal", "nocooldown" -> {
+                if (!isAdmin(s)) Msg.send(s, "<red>You don't have permission.");
+                else extra.run(s, sub, a);
+            }
             default -> {
                 if (!ADMIN_SUBS.contains(sub)) { help(s); return true; }
                 if (!isAdmin(s)) { Msg.send(s, "<red>You don't have permission."); return true; }
@@ -60,11 +69,14 @@ public final class LimboCommand implements TabExecutor {
     }
 
     private void help(CommandSender s) {
-        Msg.send(s, "<white>/limbo darknessinfo <gray>- your darkness, passives, channels, spirit");
+        Msg.send(s, "<white>/limbo info [technique] <gray>- a technique, its passives and channels");
+        Msg.send(s, "<white>/limbo techniques <gray>- all seven  <white>/limbo cooldowns <gray>- your channels");
+        Msg.send(s, "<white>/limbo flex, spin, oracle <gray>- just for fun");
         Msg.send(s, "<white>/limbo cursed <gray>- the current cursed item, /limbo claim");
         Msg.send(s, "<white>/trust <player> <gray>- stop your abilities from affecting a player (/limbo trust works too)");
         if (isAdmin(s)) {
             Msg.send(s, "<gray>Admin: <white>set, reset, spirit, darklock, give, rift, cooldown, reload, debug, event, unlock, lock, unlocks, reroll, fx");
+            Msg.send(s, "<gray>Tools: <white>peek, stats, swap, shuffle, trial, heal, nocooldown");
         }
     }
 
@@ -72,10 +84,10 @@ public final class LimboCommand implements TabExecutor {
 
     private static String sc(String s) { return SmallCaps.of(s); }
 
-    private void info(CommandSender s) {
+    private void info(CommandSender s, Darkness asked) {
         if (!(s instanceof Player p)) { Msg.send(s, "<red>Players only."); return; }
-        Darkness d = plugin.data().getDarkness(p);
-        if (d == null) { p.sendMessage(Component.text(sc("You have no darkness."), NamedTextColor.GRAY)); return; }
+        Darkness d = asked != null ? asked : plugin.data().getDarkness(p);
+        if (d == null) { p.sendMessage(Component.text(sc("You have no technique."), NamedTextColor.GRAY)); return; }
 
         Color col = d.color();
         TextColor tc = TextColor.color(col.getRed(), col.getGreen(), col.getBlue());
@@ -87,12 +99,13 @@ public final class LimboCommand implements TabExecutor {
         p.sendMessage(Component.text(sc("Passives"), NamedTextColor.WHITE));
         if (d.passives().isEmpty()) p.sendMessage(Component.text("  " + sc("none yet"), NamedTextColor.DARK_GRAY));
         for (Passive ps : d.passives()) {
-            p.sendMessage(Component.text("  • " + sc(ps.name()), tc));
+            p.sendMessage(Component.text("  • " + sc(ps.name()) + " - ", tc).append(Component.text(sc(ps.description()), NamedTextColor.GRAY)));
         }
 
         p.sendMessage(Component.text(sc("Flux"), NamedTextColor.WHITE));
         if (d.fluxPassives().isEmpty()) p.sendMessage(Component.text("  " + sc("none yet"), NamedTextColor.DARK_GRAY));
-        for (var f : d.fluxPassives()) p.sendMessage(Component.text("  • " + sc(f.name()), tc));
+        for (var f : d.fluxPassives()) p.sendMessage(Component.text("  • " + sc(f.name()) + " - ", tc)
+                .append(Component.text(sc(f.description()), NamedTextColor.GRAY)));
 
         p.sendMessage(Component.text(sc("Channels"), NamedTextColor.WHITE));
         if (d.channels().isEmpty()) p.sendMessage(Component.text("  " + sc("none yet"), NamedTextColor.DARK_GRAY));
@@ -123,7 +136,7 @@ public final class LimboCommand implements TabExecutor {
     private void cursed(CommandSender s, String[] a) {
         Msg.send(s, "<#9b59ff>Cursed items: <gray>craft any item with an <white>echo shard<gray>, a <white>diamond<gray> and a <white>book<gray> (shapeless).");
         Msg.send(s, "<gray>It gets your name, loses its normal use and can't be uncursed. Hold it to use your first ability at double cooldown.");
-        Msg.send(s, "<gray>A cursed item + a Spirit Lantern crafts the owner's soul, with their current darkness.");
+        Msg.send(s, "<gray>A cursed item + a Spirit Lantern crafts the owner's soul, with their current technique.");
     }
 
     // ---------------- admin ----------------
@@ -137,15 +150,15 @@ public final class LimboCommand implements TabExecutor {
     private void admin(CommandSender s, String sub, String[] a) {
         switch (sub) {
             case "set" -> {
-                if (a.length < 3) { Msg.send(s, "<gray>/limbo set <player> <darkness>"); return; }
+                if (a.length < 3) { Msg.send(s, "<gray>/limbo set <player> <technique>"); return; }
                 Player t = online(s, a[1]); if (t == null) return;
                 Darkness d = plugin.registry().get(a[2]);
-                if (d == null) { Msg.send(s, "<red>Unknown darkness. Valid: " + String.join(", ", plugin.registry().ids())); return; }
+                if (d == null) { Msg.send(s, "<red>Unknown technique. Valid: " + String.join(", ", plugin.registry().ids())); return; }
                 plugin.data().setDarkness(t.getUniqueId(), d.id());
                 plugin.data().saveIfDirty();
                 plugin.items().syncTotems(t);
                 Msg.send(s, "<gray>Set <white>" + Msg.esc(t.getName()) + "<gray> to <white>" + d.displayName());
-                Msg.send(t, "<gray>Your darkness is now <white>" + d.displayName());
+                Msg.send(t, "<gray>Your technique is now <white>" + d.displayName());
             }
             case "reset" -> {
                 if (a.length < 2) { Msg.send(s, "<gray>/limbo reset <player>  (re-rolls randomly)"); return; }
@@ -155,7 +168,7 @@ public final class LimboCommand implements TabExecutor {
                 plugin.data().saveIfDirty();
                 plugin.items().syncTotems(t);
                 Msg.send(s, "<gray>Rerolled <white>" + Msg.esc(t.getName()) + "<gray> -> <white>" + (d == null ? "none" : d.displayName()));
-                if (d != null) Msg.send(t, "<gray>Your darkness is now <white>" + d.displayName());
+                if (d != null) Msg.send(t, "<gray>Your technique is now <white>" + d.displayName());
             }
             case "spirit" -> {
                 if (a.length < 2) { Msg.send(s, "<gray>/limbo spirit <player> [1-8]"); return; }
@@ -204,10 +217,13 @@ public final class LimboCommand implements TabExecutor {
             case "unlocks" -> plugin.unlocks().list(s);
             case "cooldown" -> {
                 if (a.length < 3 || !a[1].equalsIgnoreCase("reset")) { Msg.send(s, "<gray>/limbo cooldown reset <player>"); return; }
+                if (a[2].equalsIgnoreCase("all")) {
+                    Bukkit.getOnlinePlayers().forEach(extra::reset);
+                    Msg.send(s, "<gray>Reset everyone's cooldowns.");
+                    return;
+                }
                 Player t = online(s, a[2]); if (t == null) return;
-                plugin.dispatcher().cooldowns().clear(t.getUniqueId());
-                plugin.registry().all().forEach(dk -> dk.channels().forEach(ch -> ch.onCooldownReset(t.getUniqueId())));
-                plugin.fatigue().clear(t.getUniqueId());
+                extra.reset(t);
                 Msg.send(s, "<gray>Reset cooldowns for <white>" + Msg.esc(t.getName()));
             }
             case "reload" -> {
@@ -242,7 +258,7 @@ public final class LimboCommand implements TabExecutor {
             plugin.items().syncTotems(t);
             if (d == null) continue;
             me.limbo.smp.event.DarknessRoll.play(plugin, t, d, 5, () ->
-                    Msg.send(t, "<gray>Your darkness is now <white>" + d.displayName()));
+                    Msg.send(t, "<gray>Your technique is now <white>" + d.displayName()));
         }
         Msg.send(s, "<gray>Rerolled <white>" + targets.size() + "<gray> player" + (targets.size() == 1 ? "" : "s") + ".");
     }
@@ -363,12 +379,20 @@ public final class LimboCommand implements TabExecutor {
         List<String> out = new ArrayList<>();
         if (a.length == 1) {
             out.addAll(PLAYER_SUBS);
-            if (isAdmin(s)) out.addAll(ADMIN_SUBS);
+            out.addAll(ExtraCommands.PLAYER);
+            if (isAdmin(s)) { out.addAll(ADMIN_SUBS); out.addAll(ExtraCommands.ADMIN); }
+        } else if (a.length == 2 && a[0].equalsIgnoreCase("info")) {
+            out.addAll(plugin.registry().ids());
         } else if (a[0].equalsIgnoreCase("trust")) {
             return trustCmd.tab(s, Arrays.copyOfRange(a, 1, a.length));
         } else if (isAdmin(s)) {
             String sub = a[0].toLowerCase();
-            if (a.length == 2) {
+            if (a.length == 2 && List.of("peek", "swap", "trial", "heal", "nocooldown").contains(sub)
+                    || a.length == 3 && sub.equals("swap")) {
+                Bukkit.getOnlinePlayers().forEach(p -> out.add(p.getName()));
+            } else if (a.length == 3 && sub.equals("trial")) {
+                out.addAll(plugin.registry().ids());
+            } else if (a.length == 2) {
                 switch (sub) {
                     case "set", "reset", "spirit", "darklock", "give" -> Bukkit.getOnlinePlayers().forEach(p -> out.add(p.getName()));
                     case "reroll" -> { out.add("all"); Bukkit.getOnlinePlayers().forEach(p -> out.add(p.getName())); }

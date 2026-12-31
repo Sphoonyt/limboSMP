@@ -342,8 +342,8 @@ public final class DevotionRitual implements Listener {
         for (Player p : targets) {
             Darkness next = plugin.rewards().rerollDarkness(p);
             DarknessRoll.play(plugin, p, next, 5, () ->
-                    Msg.send(p, "<#9b59ff>Your darkness: <white>" + Msg.esc(next.displayName())
-                            + "<gray>. <dark_gray>/limbo darknessinfo for details."));
+                    Msg.send(p, "<#9b59ff>Your technique: <white>" + Msg.esc(next.displayName())
+                            + "<gray>. <dark_gray>/limbo info for details."));
         }
 
         String where = c.getBlockX() + ", " + c.getBlockY() + ", " + c.getBlockZ();

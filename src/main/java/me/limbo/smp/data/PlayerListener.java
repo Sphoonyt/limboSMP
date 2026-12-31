@@ -28,7 +28,7 @@ public final class PlayerListener implements Listener {
             Darkness d = plugin.data().getDarkness(e.getPlayer());
             if (d != null) {
                 Msg.send(e.getPlayer(), "<#9b59ff>The void has chosen you: <white>" + d.displayName()
-                        + "<gray>. Use <white>/limbo darknessinfo<gray> to learn more.");
+                        + "<gray>. Use <white>/limbo info<gray> to learn more.");
             }
         }
     }

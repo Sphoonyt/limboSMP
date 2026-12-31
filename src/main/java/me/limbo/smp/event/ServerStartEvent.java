@@ -245,8 +245,8 @@ public final class ServerStartEvent implements Listener {
             at(delay, () -> {
                 if (!p.isOnline()) return;
                 DarknessRoll.play(plugin, p, d, 5, () -> {
-                    Msg.send(p, "<#9b59ff>Your darkness: <white>" + Msg.esc(d.displayName())
-                            + "<gray>. <dark_gray>/limbo darknessinfo for details.");
+                    Msg.send(p, "<#9b59ff>Your technique: <white>" + Msg.esc(d.displayName())
+                            + "<gray>. <dark_gray>/limbo info for details.");
                     if (remaining.decrementAndGet() <= 0) beginReveal();
                 });
             });
@@ -346,8 +346,8 @@ public final class ServerStartEvent implements Listener {
         events.save();
         DarknessRoll.play(plugin, p, d, 5, () -> {
             if (!p.isOnline()) return;
-            Msg.send(p, "<#9b59ff>Your darkness: <white>" + Msg.esc(d.displayName())
-                    + "<gray>. <dark_gray>/limbo darknessinfo for details.");
+            Msg.send(p, "<#9b59ff>Your technique: <white>" + Msg.esc(d.displayName())
+                    + "<gray>. <dark_gray>/limbo info for details.");
             sendCursedTo(p);
             rift.sendOut(world, List.of(List.of(p)), q -> {
                 treated.add(q.getUniqueId());
