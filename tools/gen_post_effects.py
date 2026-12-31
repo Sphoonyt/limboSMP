@@ -42,11 +42,11 @@ def cracks(k):  # (name kept) the fatigue overlay
     return {
         "targets": {"swap": {}},
         "passes": [
-            {"vertex_shader": "minecraft:core/screenquad", "fragment_shader": "limbo:post/bottom_dark",
+            {"vertex_shader": "minecraft:core/screentriangle", "fragment_shader": "limbo:post/bottom_dark",
              "inputs": [{"sampler_name": "In", "target": "minecraft:main"}], "output": "swap",
              "uniforms": {"BottomConfig": [
                  {"name": "Params", "type": "vec4", "value": [height, round(strength * k, 4), flip, 0.0]}]}},
-            {"vertex_shader": "minecraft:core/screenquad", "fragment_shader": "minecraft:post/blit",
+            {"vertex_shader": "minecraft:core/screentriangle", "fragment_shader": "minecraft:post/blit",
              "inputs": [{"sampler_name": "In", "target": "swap"}], "output": "minecraft:main",
              "uniforms": {"BlitConfig": [{"name": "ColorModulate", "type": "vec4", "value": [1.0, 1.0, 1.0, 1.0]}]}},
         ],
@@ -59,10 +59,10 @@ def blur(k):
     return {
         "targets": {"swap": {}},
         "passes": [
-            {"vertex_shader": "minecraft:core/screenquad", "fragment_shader": "limbo:post/radial_blur",
+            {"vertex_shader": "minecraft:core/screentriangle", "fragment_shader": "limbo:post/radial_blur",
              "inputs": [{"sampler_name": "In", "target": "minecraft:main"}], "output": "swap",
              "uniforms": {"BlurConfig": [{"name": "Params", "type": "vec4", "value": [round(length * k, 4), sharp, 0.0, 0.0]}]}},
-            {"vertex_shader": "minecraft:core/screenquad", "fragment_shader": "minecraft:post/blit",
+            {"vertex_shader": "minecraft:core/screentriangle", "fragment_shader": "minecraft:post/blit",
              "inputs": [{"sampler_name": "In", "target": "swap"}], "output": "minecraft:main",
              "uniforms": {"BlitConfig": [{"name": "ColorModulate", "type": "vec4", "value": [1.0, 1.0, 1.0, 1.0]}]}},
         ],
@@ -72,7 +72,7 @@ def effect(look, k):
     col, edge, clear, full, desat, dark, tint, fringe = look
     r, g, b = hexrgb(col)
     def pass_(frag, inp, out, uniforms):
-        p = {"vertex_shader": "minecraft:core/screenquad", "fragment_shader": frag,
+        p = {"vertex_shader": "minecraft:core/screentriangle", "fragment_shader": frag,
              "inputs": [{"sampler_name": "In", "target": inp}], "output": out}
         if uniforms: p["uniforms"] = uniforms
         return p

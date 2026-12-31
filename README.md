@@ -1,8 +1,8 @@
 # LimboSMP (ground work)
 
-Paper 26.3, Java 25, Gradle (Kotlin DSL). `gradle build` -> `build/libs/LimboSMP-0.1.0.jar`.
+Paper 26.4, Java 25, Gradle (Kotlin DSL). `gradle build` -> `build/libs/LimboSMP-0.1.0.jar`.
 
-Implemented: Incendiary (was Ignition), Vitality (was Serenity), Entropy, Inertia, Reflection, Singularity (packages under `darkness/`). All 6 registry slots are used.
+Seven techniques: Blood, Spark, Wealth, Blur, Ocean, Gravity, Life (code under `darkness/`). Everyone has darkness; the technique decides how it shows.
 
 ## Adding content later
 ```java
@@ -20,7 +20,8 @@ Channels extend `Channel` (id, name, description, input, cooldownMillis) and ret
 ALL damage/targeting goes through `Targeting` so /trust and kill credit work.
 
 ## Commands
-- `/limbo darknessinfo`
+Players: `/limbo info [technique]`, `techniques`, `cooldowns`, `claim`, `flex`, `spin`, `oracle`.
+Admins (besides set/reroll/spirit etc.): `peek <player>`, `stats`, `swap <a> <b>`, `shuffle`, `trial <player> <technique> [seconds]`, `heal [player]`, `nocooldown [player]`, `cooldown reset <player|all>`.
 - `/trust <player>`, `/trust remove <player>`, `/trust list` (also `/limbo trust ...`)
 
 ## Data files (plugins/LimboSMP/)
@@ -57,22 +58,21 @@ A head item (skin of NormalPlayerSus). Right click: it is consumed and a circle 
 ## Soul tracking
 Started from a rift's menu (Soul Tracking button), not from the soul item.
 
-## Chimera (green)
-Flat: Shield Splintering, Copycat (copies the hit enemy's second flat passive for 30s). Flux: Global Adaptation (5 hearts/second cap after the first hit, 15% less from channels that already hit you in the last hour; history in adaptation.yml). Channels: R Evolution (30s, 180s cd), L Silencing Maw (45s cd). Silenced players lose passives, flux and channels (`StatusManager#silence`).
-
 ## Ability notes
-- Wind charges: `wind-charge.cooldown-seconds` (default 5). Inertia's Quick Charges flux passive halves it, rounded down.
-- Entropy: Strength I (permanent), Enchain on R (12s), Black Flash on H.
-- Reflection: Reflected Construct (L): 6 block blink in your movement direction, 5s true invisibility, exploding decoy, 2 charges of 45s.
+- Wind charges: `wind-charge.cooldown-seconds` (default 5). Blur's Quick Charges flux passive halves it, rounded down.
+- Wealth: Favor; Passive Income, Good As Gold; H Slot Machine, R Investment (allies = players you /trust).
+- Spark: Fire Resistance; Shocking Strike, Electric Rim; R Volt Drill, L Sunstorm.
+- Ocean: Conduit Power; Aquatic, Flowing Hits; R Raindrops (right drink, left shoot, crouch+right converge), L Wave Rider.
+- While the Nether is sealed, redstone / gunpowder work on strength and speed potions in the crafting grid.
 - Cursed items: first channel only, double cooldown, no passives or flux.
 
 ## Resource pack / model effects
-`resourcepack/` holds the pack assets. Totems use `minecraft:totems/<darkness id>` item models (one texture per darkness, Chimera's is the Entropy texture recoloured green). Flat effect models (`limbo:effects/*`) are shown with ItemDisplay entities through `util/FlatFx`: black hole ring, Enchain chain links (`util/ChainFx`), Propel impact, Temporal Repose halo, Reality Shatter shards. Replace the textures in `assets/limbo/textures/item/effects/` with final art, keep the file names.
+`resourcepack/` holds the pack assets. Totems use `minecraft:totems/<technique id>` item models (one texture per darkness, the cooldown bars come from `tools/gen_hud.py`). Flat effect models (`limbo:effects/*`) are shown with ItemDisplay entities through `util/FlatFx`: black hole ring, Enchain chain links (`util/ChainFx`), Temporal Repose ground ring, raindrops, afterimages, the black border wall. Replace the textures in `assets/limbo/textures/item/effects/` with final art, keep the file names.
 
 
-## On-screen status feedback (26.3 `/posteffect`)
+## On-screen status feedback (26.4 `/posteffect`)
 `status/ScreenFx` shows duration statuses as screen shaders from the pack (`assets/limbo/post_effect/*`, one tint shader `limbo:post/screen_tint`).
-Victims: Enchain, Silencing Maw, Temporal Repose, Axiom Dagger ground, Black Hole, Kinetic Thief (stun and slow share a look, the slow covers less), Spinecutter. You: Evolution, Black Flash buff, Reflected Construct invisibility.
+Victims: Enchain, Temporal Repose, Axiom Dagger ground, Black Hole, Kinetic Thief (stun and slow share a look, the slow covers less), Spinecutter. You: Black Flash buff.
 Each look has 3 strengths (`name_0/1/2`) that are stepped through to fade in/out; the blinky stuns are capped at 60%; at most `screen-fx.max-stacked` looks are drawn; the ambient darkness-fatigue look is always hidden while a status look shows.
 `/limbo fx mode shader|bossbar|both|off`, `/limbo fx test <effect> [player]`, `/limbo fx clear [player]`.
 Regenerate looks: `python3 tools/gen_post_effects.py`. Stuns (Kinetic Thief, Spinecutter) are repeated-teleport stuns (`StatusManager#holdInPlace`).
