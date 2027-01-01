@@ -36,3 +36,19 @@ tasks.jar {
         attributes["paperweight-mappings-namespace"] = "mojang"
     }
 }
+
+// Replaced techniques. Uploading over a repo doesn't delete old files, so skip any that are left behind.
+sourceSets {
+    main {
+        java {
+            exclude(
+                "me/limbo/smp/darkness/chimera/**",
+                "me/limbo/smp/darkness/ignition/**",
+                "me/limbo/smp/darkness/reflection/**",
+                "me/limbo/smp/darkness/ChimeraDarkness.java",
+                "me/limbo/smp/darkness/IgnitionDarkness.java",
+                "me/limbo/smp/darkness/ReflectionDarkness.java"
+            )
+        }
+    }
+}
